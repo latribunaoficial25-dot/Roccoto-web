@@ -1,0 +1,81 @@
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/figtree/index.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 8.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (min-width: 1024px) { html { scroll-padding-top: 9.5rem; } }
+  body {
+    @apply bg-crema font-texto text-tinta antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    @apply font-titulo;
+    font-variation-settings: "SOFT" 50, "WONK" 1;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid #F2B33D;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .sobre-claro :focus-visible { outline-color: #8B1510; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .contenedor { @apply mx-auto w-full max-w-sitio px-5 sm:px-8; }
+
+  /* Greca escalonada inspirada en textiles andinos: se usa como filete decorativo. */
+  .greca {
+    height: 10px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 9h4V6h3V3h3V1h8v2h3v3h3v3h4' fill='none' stroke='%23F2B33D' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 28px 10px;
+  }
+  .greca-roja {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 9h4V6h3V3h3V1h8v2h3v3h3v3h4' fill='none' stroke='%23C8201A' stroke-width='1.6'/%3E%3C/svg%3E");
+  }
+  /* Rombos escalonados muy sutiles para fondos. */
+  .trama {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 6h4v4h4v4h4v4h4v8h-4v4h-4v4h-4v4h-8v-4h-4v-4h-4v-4H6v-8h4v-4h4v-4h4V6h4Z' fill='none' stroke='%23FFFFFF' stroke-opacity='.06' stroke-width='1.2'/%3E%3C/svg%3E");
+  }
+  .trama-clara {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 6h4v4h4v4h4v4h4v8h-4v4h-4v4h-4v4h-8v-4h-4v-4h-4v-4H6v-8h4v-4h4v-4h4V6h4Z' fill='none' stroke='%238B1510' stroke-opacity='.07' stroke-width='1.2'/%3E%3C/svg%3E");
+  }
+
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[0.95rem] font-semibold transition-[background-color,color,transform,box-shadow] duration-200 active:scale-[0.98];
+  }
+  .btn-maiz { @apply btn bg-maiz text-tinta hover:bg-[#F7C661] shadow-[0_6px_20px_-8px_rgba(242,179,61,.7)]; }
+  .btn-rocoto { @apply btn bg-rocoto text-white hover:bg-rocoto-oscuro; }
+  .btn-borde-claro { @apply btn border border-white/35 text-white hover:bg-white/10; }
+  .btn-borde-oscuro { @apply btn border border-tinta/25 text-tinta hover:bg-tinta/5; }
+
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em]; }
+
+  .pendiente {
+    @apply rounded-xl border-2 border-dashed border-maiz-oscuro bg-[#FCEBC0] p-4 text-sm text-tinta;
+  }
+}
+
+/* Plato enlazado desde el carrusel: resalta al llegar. */
+.plato:target { animation: resalte 2.4s ease-out; }
+@keyframes resalte {
+  0%, 35% { background-color: rgba(242, 179, 61, 0.35); }
+  100% { background-color: transparent; }
+}
