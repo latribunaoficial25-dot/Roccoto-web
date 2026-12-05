@@ -6,7 +6,8 @@ import { existeFoto, Foto } from "./Foto";
 import { IconoBuscar, IconoCerrar, IconoDescarga, IconoWhatsApp } from "./Iconos";
 import { Pendiente } from "./Pendiente";
 
-const base = import.meta.env.BASE_URL;
+// Rutas relativas: el sitio funciona en la raíz del dominio o en una subcarpeta.
+const base = "";
 const totalPlatos = carta.reduce((n, c) => n + c.items.length, 0);
 
 const coincide = (p: Plato, q: string) =>

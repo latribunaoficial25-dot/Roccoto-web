@@ -2,7 +2,8 @@ import manifiesto from "../content/imagenes.json";
 
 type Entrada = { ancho: number; alto: number; fuentes: { src: string; w: number }[] };
 const imagenes = manifiesto as Record<string, Entrada>;
-const base = import.meta.env.BASE_URL;
+// Rutas relativas: el sitio funciona en la raíz del dominio o en una subcarpeta.
+const base = "";
 
 type Props = {
   clave: string;

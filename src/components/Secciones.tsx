@@ -64,7 +64,7 @@ export function Historia() {
         ) : (
           <div className="flex justify-center lg:justify-end" aria-hidden="true">
             <div className="rounded-full p-3 ring-1 ring-oro/40">
-              <img src={`${import.meta.env.BASE_URL}img/logo-320.webp`} width={320} height={320} alt="" loading="lazy" className="h-64 w-64 rounded-full sm:h-80 sm:w-80" />
+              <img src={`img/logo-320.webp`} width={320} height={320} alt="" loading="lazy" className="h-64 w-64 rounded-full sm:h-80 sm:w-80" />
             </div>
           </div>
         )}

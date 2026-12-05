@@ -3,7 +3,8 @@ import { google } from "../content/sitio";
 import { BORRADOR, whatsapp } from "../lib/util";
 import { IconoCerrar, IconoMenu, IconoWhatsApp } from "./Iconos";
 
-const base = import.meta.env.BASE_URL;
+// Rutas relativas: el sitio funciona en la raíz del dominio o en una subcarpeta.
+const base = "";
 
 export const mostrarOpiniones = BORRADOR || !!google.fichaUrl || google.resenasAprobadas.length > 0;
 
