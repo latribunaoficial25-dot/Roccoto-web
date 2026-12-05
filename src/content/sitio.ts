@@ -89,83 +89,70 @@ export const textos = {
 export type Foto = { clave: string; alt: string; confirmada: boolean };
 
 /**
- * CARRUSEL "Sabores que tienes que probar" — selección provisoria y editable.
- * platoId: debe coincidir con un `id` de src/content/carta.ts (de ahí salen nombre y precio).
+ * CARRUSEL 3D "Sabores que tienes que probar" — selección provisoria y editable.
+ * platoId: debe coincidir con un `id` de src/content/carta.ts (de ahí salen nombre, categoría y precio).
  * descripcion: breve, basada en la descripción real de la carta.
- * fondo / acento: colores del carrusel para ese plato (fondo oscuro, acento claro legible).
+ * acento: color del resplandor detrás del plato y de los detalles de ese plato.
+ * foto: idealmente PNG/WebP con fondo transparente, cuadrada (1254 px o más), guardada en fotos/platos/.
  */
 export type Destacado = {
   platoId: string;
   descripcion: string;
   foto: Foto | null;
-  fondo: string;
   acento: string;
 };
 
 export const destacados: Destacado[] = [
   {
-    platoId: "ceviche-de-pescado",
-    descripcion: "Filete de pescado marinado al limón, con cancha, choclo y camote.",
-    foto: {
-      clave: "carta/c01_2",
-      alt: "Ceviche de pescado con cebolla morada, choclo y camote",
-      confirmada: false,
-    },
-    fondo: "#16382A",
-    acento: "#A6D98A",
+    platoId: "trilogia-de-ceviche-mixto",
+    descripcion: "Pescado y mariscos marinados al limón en tres versiones: tradicional, ají amarillo y rocoto. Con cancha, choclo y camote.",
+    foto: { clave: "platos/trilogia-de-ceviche-mixto", alt: "Trilogía de ceviche mixto en fuente circular con cancha, choclo y camote", confirmada: true },
+    acento: "#FF6A4D",
   },
   {
-    platoId: "trilogia-de-causa",
-    descripcion: "Masa de papa al limón en tres versiones: camarones, pollo y pulpo.",
-    foto: null,
-    fondo: "#4E3207",
-    acento: "#F6C45A",
+    platoId: "chaufa-de-mariscos",
+    descripcion: "Arroz a las especias orientales salteado con mariscos y aceite de sésamo.",
+    foto: { clave: "platos/chaufa-de-mariscos", alt: "Chaufa de mariscos con wantán frito en plato hondo", confirmada: true },
+    acento: "#F2A93B",
   },
   {
-    platoId: "arroz-chaufa-de-pollo",
-    descripcion: "Arroz salteado al estilo oriental con trozos de pollo y salsa de soya.",
-    foto: {
-      clave: "carta/c05_2",
-      alt: "Arroz chaufa salteado servido en plato blanco",
-      confirmada: false,
-    },
-    fondo: "#43200E",
-    acento: "#F4A866",
+    platoId: "lomo-mar-y-tierra",
+    descripcion: "Lomo liso a la parrilla con salsa de ostiones, camarones y champiñones, cubierto de huancaína y con papas fritas.",
+    foto: { clave: "platos/lomo-mar-y-tierra", alt: "Lomo con camarones, ostiones y champiñones en salsa huancaína sobre papas fritas", confirmada: true },
+    acento: "#F5C542",
   },
   {
-    platoId: "anticuchos-dos-palitos",
-    descripcion: "Macerados con especias naturales, con papas cocidas y ensalada.",
-    foto: null,
-    fondo: "#5A1410",
-    acento: "#FF9277",
+    platoId: "asado-de-tira-peruano",
+    descripcion: "Asado de tira con arroz al cilantro, salsa criolla y papa a la huancaína.",
+    foto: { clave: "platos/asado-de-tira-peruano", alt: "Asado de tira con arroz al cilantro, salsa criolla y papa a la huancaína", confirmada: true },
+    acento: "#E0603A",
   },
   {
-    platoId: "pescado-a-lo-macho",
-    descripcion: "Filete frito bañado en salsa de mariscos al vino blanco, con arroz y papas.",
-    foto: null,
-    fondo: "#3B1A12",
-    acento: "#F2B33D",
+    platoId: "risotto-tres-quesos-con-salteado-de-carne-y-camaron",
+    descripcion: "Arroz arbóreo con eneldo y parmesano, cubierto con un salteado de carne y camarones ecuatorianos.",
+    foto: { clave: "platos/risotto-tres-quesos", alt: "Risotto con parmesano y salteado de carne con camarones", confirmada: true },
+    acento: "#D9A066",
+  },
+  {
+    platoId: "flamenco-en-salsa-de-camarones-o-champinones",
+    descripcion: "Enrollado de lomo liso, jamón y queso con camarones en salsa de coral, vino blanco y parmesano, acompañado con arroz.",
+    foto: { clave: "platos/flamenco", alt: "Flamenco con camarones, arroz y papas fritas", confirmada: true },
+    acento: "#FF8A5C",
   },
 ];
+
+/** RESERVAS: el formulario arma un mensaje y abre WhatsApp. La reserva se confirma cuando el restaurante responde. */
+export const reservas = {
+  maxPersonas: 20,
+};
 
 /** Fotos de la historia (local, equipo, salón). Vacío = no se muestran en la versión pública. */
 export const fotosHistoria: Foto[] = [];
 
-/**
- * GALERÍA (sección Instagram). Fotos propias; no es un feed en vivo.
- * Las actuales provienen de la carta en línea y esperan confirmación.
- */
+/** GALERÍA (sección Instagram). Fotos propias del restaurante; no es un feed en vivo. */
 export const galeria: Foto[] = [
-  { clave: "carta/c03_0", alt: "Plato de mariscos con hilos de papa crocante", confirmada: false },
-  { clave: "carta/c02_2", alt: "Ceviche servido en bol con cancha y camote", confirmada: false },
-  { clave: "carta/c05_0", alt: "Tallarín salteado con hilos de papa crocante", confirmada: false },
-  { clave: "carta/c04_0", alt: "Pescado frito entero con yuca y limón", confirmada: false },
-  { clave: "carta/c02_0", alt: "Ceviche mixto con chifles de plátano", confirmada: false },
-  { clave: "carta/c06_1", alt: "Tallarines en salsa verde con carne a la parrilla", confirmada: false },
+  { clave: "galeria/01", alt: "Plato con causa, ceviche y guiso en salsa, con choclo y cancha", confirmada: true },
+  { clave: "galeria/02", alt: "Torre de causa con ceviche, cebolla morada, choclo y camote", confirmada: true },
+  { clave: "galeria/03", alt: "Ceviche con chaufa, chicharrón y leche de tigre", confirmada: true },
+  { clave: "galeria/04", alt: "Tártaro de salmón con palta en plato negro", confirmada: true },
 ];
-
-/** Fotos de cabecera de cada categoría de la carta (las mismas de la carta en línea actual). */
-export const fotosCategorias = {
-  usar: true,
-  alt: "Fotos de platos de esta categoría",
-};

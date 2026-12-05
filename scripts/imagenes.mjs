@@ -7,7 +7,7 @@ import { join, relative, extname } from "node:path";
 const RAIZ = new URL("..", import.meta.url).pathname;
 const ORIGEN = join(RAIZ, "fotos");
 const DESTINO = join(RAIZ, "public/img");
-const ANCHOS = [480, 960, 1600];
+const ANCHOS = [480, 800, 1254];
 
 async function listar(dir) {
   const salida = [];
@@ -31,7 +31,7 @@ for (const archivo of await listar(ORIGEN)) {
   const fuentes = [];
   for (const w of anchos) {
     const nombre = `${clave}-${w}.webp`;
-    await img.clone().resize({ width: w }).webp({ quality: 78 }).toFile(join(DESTINO, nombre));
+    await img.clone().resize({ width: w }).webp({ quality: 82, alphaQuality: 90 }).toFile(join(DESTINO, nombre));
     fuentes.push({ src: `img/${nombre}`, w });
   }
   manifiesto[clave] = { ancho: width, alto: height, fuentes };

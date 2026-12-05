@@ -4,18 +4,37 @@ export default {
   theme: {
     extend: {
       colors: {
-        rocoto: { DEFAULT: "#C8201A", oscuro: "#8B1510", claro: "#E8463A" },
-        maiz: { DEFAULT: "#F2B33D", oscuro: "#C98A12" },
-        crema: { DEFAULT: "#FBF4E6", 2: "#F3E6CC" },
-        verde: { DEFAULT: "#2E7A4A", oscuro: "#1F5534" },
-        tinta: { DEFAULT: "#1C1210", 2: "#2A1C18", suave: "#5C4A42" },
+        noche: { 950: "#0A0807", 900: "#110D0B", 800: "#191310", 700: "#241C18", 600: "#34291F" },
+        crema: { DEFAULT: "#F4ECDF", suave: "#C9BEAE", tenue: "#8E8273" },
+        rocoto: { DEFAULT: "#D7261E", oscuro: "#8B1510", claro: "#FF5A47" },
+        maiz: { DEFAULT: "#F2B33D", claro: "#F8CB6E", oscuro: "#C98A12" },
         oro: "#C9A36A",
+        verde: "#3FA66B",
       },
       fontFamily: {
-        titulo: ['"Fraunces Variable"', "Georgia", "serif"],
-        texto: ['"Figtree Variable"', "system-ui", "sans-serif"],
+        titulo: ['"Instrument Serif"', "Georgia", "serif"],
+        texto: ['"Manrope Variable"', "system-ui", "sans-serif"],
       },
-      maxWidth: { sitio: "76rem" },
+      maxWidth: { sitio: "78rem" },
+      keyframes: {
+        entrar: {
+          "0%": { opacity: "0", transform: "translateY(18px)", filter: "blur(8px)" },
+          "100%": { opacity: "1", transform: "none", filter: "blur(0)" },
+        },
+        fantasma: {
+          "0%": { opacity: "0", transform: "translateX(6%) scale(.96)" },
+          "100%": { opacity: "1", transform: "none" },
+        },
+        resalte: {
+          "0%, 40%": { boxShadow: "0 0 0 2px #F2B33D, 0 0 40px -6px rgba(242,179,61,.6)" },
+          "100%": { boxShadow: "0 0 0 1px rgba(255,255,255,.08)" },
+        },
+      },
+      animation: {
+        entrar: "entrar .7s cubic-bezier(.2,.7,.2,1) both",
+        fantasma: "fantasma 1s cubic-bezier(.2,.7,.2,1) both",
+        resalte: "resalte 2.6s ease-out",
+      },
     },
   },
   plugins: [],

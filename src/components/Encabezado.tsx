@@ -12,6 +12,7 @@ export const enlacesNav = [
   { href: "#inicio", texto: "Inicio" },
   { href: "#carta", texto: "Nuestra carta" },
   { href: "#historia", texto: "Nuestra historia" },
+  { href: "#reservas", texto: "Reservas" },
   ...(mostrarOpiniones ? [{ href: "#opiniones", texto: "Opiniones" }] : []),
   { href: "#visitanos", texto: "Visítanos" },
 ];
@@ -66,17 +67,17 @@ export function Encabezado() {
   }, [abierto]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-tinta text-white">
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-noche-950/75 text-crema backdrop-blur-xl">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-maiz focus:px-4 focus:py-2 focus:text-tinta"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-maiz focus:px-4 focus:py-2 focus:text-noche-950"
       >
         Saltar al contenido
       </a>
       <div className="contenedor flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
         <a href="#inicio" className="flex items-center gap-3" aria-label="Roccoto, ir al inicio">
           <Logo />
-          <span className="font-titulo text-[1.6rem] font-semibold leading-none tracking-tight text-white [font-variation-settings:'SOFT'_100,'WONK'_1]">
+          <span className="font-titulo text-[1.9rem] leading-none text-crema">
             Roccoto
           </span>
         </a>
@@ -87,7 +88,7 @@ export function Encabezado() {
               <li key={e.href}>
                 <a
                   href={e.href}
-                  className="rounded-full px-3.5 py-2 text-[0.95rem] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                  className="rounded-full px-3.5 py-2 text-[0.92rem] font-medium text-crema-suave transition-colors hover:bg-white/[0.06] hover:text-crema"
                 >
                   {e.texto}
                 </a>
@@ -101,15 +102,18 @@ export function Encabezado() {
             href={whatsapp()}
             target="_blank"
             rel="noopener"
-            className="btn-maiz hidden min-h-[44px] px-5 sm:inline-flex"
+            aria-label="Escríbenos por WhatsApp"
+            className="btn-cristal hidden min-h-[44px] w-11 px-0 sm:inline-flex"
           >
             <IconoWhatsApp />
-            WhatsApp
+          </a>
+          <a href="#reservas" className="btn-maiz hidden min-h-[44px] px-5 sm:inline-flex">
+            Reservar
           </a>
           <button
             ref={boton}
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-crema hover:bg-white/10 lg:hidden"
             aria-expanded={abierto}
             aria-controls="menu-movil"
             aria-label="Abrir menú"
@@ -127,12 +131,12 @@ export function Encabezado() {
           role="dialog"
           aria-modal="true"
           aria-label="Menú"
-          className="trama fixed inset-0 z-50 flex flex-col bg-tinta text-white lg:hidden"
+          className="fixed inset-0 z-50 flex flex-col bg-noche-950 text-crema lg:hidden"
         >
           <div className="contenedor flex h-16 items-center justify-between">
             <span className="flex items-center gap-3">
               <Logo />
-              <span className="font-titulo text-[1.6rem] font-semibold">Roccoto</span>
+              <span className="font-titulo text-[1.9rem]">Roccoto</span>
             </span>
             <button
               type="button"
@@ -151,7 +155,7 @@ export function Encabezado() {
                   <a
                     href={e.href}
                     onClick={() => setAbierto(false)}
-                    className="block rounded-xl px-3 py-3 font-titulo text-3xl font-medium hover:bg-white/5"
+                    className="block rounded-xl px-3 py-2.5 font-titulo text-4xl hover:bg-white/5"
                   >
                     {e.texto}
                   </a>
@@ -159,8 +163,11 @@ export function Encabezado() {
               ))}
             </ul>
           </nav>
-          <div className="contenedor pb-8">
-            <a href={whatsapp()} target="_blank" rel="noopener" className="btn-maiz w-full">
+          <div className="contenedor grid gap-3 pb-8">
+            <a href="#reservas" onClick={() => setAbierto(false)} className="btn-maiz w-full">
+              Reservar una mesa
+            </a>
+            <a href={whatsapp()} target="_blank" rel="noopener" className="btn-cristal w-full">
               <IconoWhatsApp />
               Escríbenos por WhatsApp
             </a>

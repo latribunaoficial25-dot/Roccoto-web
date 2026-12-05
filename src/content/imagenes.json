@@ -1,529 +1,181 @@
 {
- "carta/c01_0": {
-  "ancho": 455,
-  "alto": 448,
+ "galeria/01": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/carta/c01_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c01_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c01_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c01_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c01_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c02_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c02_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c02_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c02_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c02_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c02_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c03_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c03_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c03_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c03_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c03_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c03_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c04_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c04_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c04_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c04_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c04_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c04_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c05_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c05_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c05_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c05_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c05_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c05_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c06_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c06_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c06_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c06_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c06_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c06_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c07_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c07_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c07_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c07_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c07_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c07_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c08_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c08_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c08_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c08_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c08_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c08_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c09_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c09_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c09_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c09_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c09_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c09_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c10_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c10_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c10_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c10_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c10_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c10_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c11_0": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c11_0-455.webp",
-    "w": 455
-   }
-  ]
- },
- "carta/c11_1": {
-  "ancho": 454,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c11_1-454.webp",
-    "w": 454
-   }
-  ]
- },
- "carta/c11_2": {
-  "ancho": 455,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/carta/c11_2-455.webp",
-    "w": 455
-   }
-  ]
- },
- "categorias/entradas-calientes": {
-  "ancho": 1364,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/categorias/entradas-calientes-480.webp",
+    "src": "img/galeria/01-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/entradas-calientes-960.webp",
-    "w": 960
+    "src": "img/galeria/01-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/entradas-calientes-1364.webp",
-    "w": 1364
+    "src": "img/galeria/01-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/entradas-frias": {
-  "ancho": 1364,
-  "alto": 448,
+ "galeria/02": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/entradas-frias-480.webp",
+    "src": "img/galeria/02-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/entradas-frias-960.webp",
-    "w": 960
+    "src": "img/galeria/02-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/entradas-frias-1364.webp",
-    "w": 1364
+    "src": "img/galeria/02-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/fondo-carnes": {
-  "ancho": 1364,
-  "alto": 448,
+ "galeria/03": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/fondo-carnes-480.webp",
+    "src": "img/galeria/03-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/fondo-carnes-960.webp",
-    "w": 960
+    "src": "img/galeria/03-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/fondo-carnes-1364.webp",
-    "w": 1364
+    "src": "img/galeria/03-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/fondo-mariscos": {
-  "ancho": 1364,
-  "alto": 448,
+ "galeria/04": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/fondo-mariscos-480.webp",
+    "src": "img/galeria/04-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/fondo-mariscos-960.webp",
-    "w": 960
+    "src": "img/galeria/04-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/fondo-mariscos-1364.webp",
-    "w": 1364
+    "src": "img/galeria/04-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/fondo-pollo": {
-  "ancho": 1364,
-  "alto": 448,
+ "platos/asado-de-tira-peruano": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/fondo-pollo-480.webp",
+    "src": "img/platos/asado-de-tira-peruano-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/fondo-pollo-960.webp",
-    "w": 960
+    "src": "img/platos/asado-de-tira-peruano-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/fondo-pollo-1364.webp",
-    "w": 1364
+    "src": "img/platos/asado-de-tira-peruano-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/guarniciones": {
-  "ancho": 1364,
-  "alto": 448,
+ "platos/chaufa-de-mariscos": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/guarniciones-480.webp",
+    "src": "img/platos/chaufa-de-mariscos-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/guarniciones-960.webp",
-    "w": 960
+    "src": "img/platos/chaufa-de-mariscos-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/guarniciones-1364.webp",
-    "w": 1364
+    "src": "img/platos/chaufa-de-mariscos-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/jugos": {
-  "ancho": 1364,
-  "alto": 448,
+ "platos/flamenco": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/jugos-480.webp",
+    "src": "img/platos/flamenco-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/jugos-960.webp",
-    "w": 960
+    "src": "img/platos/flamenco-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/jugos-1364.webp",
-    "w": 1364
+    "src": "img/platos/flamenco-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/postres": {
-  "ancho": 1364,
-  "alto": 448,
+ "platos/lomo-mar-y-tierra": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/postres-480.webp",
+    "src": "img/platos/lomo-mar-y-tierra-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/postres-960.webp",
-    "w": 960
+    "src": "img/platos/lomo-mar-y-tierra-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/postres-1364.webp",
-    "w": 1364
+    "src": "img/platos/lomo-mar-y-tierra-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/recomendaciones": {
-  "ancho": 1364,
-  "alto": 448,
+ "platos/risotto-tres-quesos": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/recomendaciones-480.webp",
+    "src": "img/platos/risotto-tres-quesos-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/recomendaciones-960.webp",
-    "w": 960
+    "src": "img/platos/risotto-tres-quesos-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/recomendaciones-1364.webp",
-    "w": 1364
+    "src": "img/platos/risotto-tres-quesos-1254.webp",
+    "w": 1254
    }
   ]
  },
- "categorias/sopas": {
-  "ancho": 1364,
-  "alto": 448,
+ "platos/trilogia-de-ceviche-mixto": {
+  "ancho": 1254,
+  "alto": 1254,
   "fuentes": [
    {
-    "src": "img/categorias/sopas-480.webp",
+    "src": "img/platos/trilogia-de-ceviche-mixto-480.webp",
     "w": 480
    },
    {
-    "src": "img/categorias/sopas-960.webp",
-    "w": 960
+    "src": "img/platos/trilogia-de-ceviche-mixto-800.webp",
+    "w": 800
    },
    {
-    "src": "img/categorias/sopas-1364.webp",
-    "w": 1364
-   }
-  ]
- },
- "categorias/tequenos-extras": {
-  "ancho": 1364,
-  "alto": 448,
-  "fuentes": [
-   {
-    "src": "img/categorias/tequenos-extras-480.webp",
-    "w": 480
-   },
-   {
-    "src": "img/categorias/tequenos-extras-960.webp",
-    "w": 960
-   },
-   {
-    "src": "img/categorias/tequenos-extras-1364.webp",
-    "w": 1364
+    "src": "img/platos/trilogia-de-ceviche-mixto-1254.webp",
+    "w": 1254
    }
   ]
  }

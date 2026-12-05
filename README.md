@@ -34,11 +34,12 @@ Todo el contenido está en `src/content/`. No hace falta tocar los componentes.
   - `fichaUrl` y `resenaUrl` (enlaces exactos de la ficha). Al completarlos aparece la sección Opiniones con «Ver opiniones en Google» y «Dejar una reseña».
   - `resenasAprobadas`: reseñas reales, solo con autorización.
   - Nunca se muestran estrellas ni puntajes inventados.
+- **`reservas.maxPersonas`**: tope del selector de personas en el formulario de reservas. El formulario arma el mensaje y abre WhatsApp; la reserva se confirma cuando el restaurante responde.
 - **`textos`**: titular, bajada, título del carrusel y párrafos de la historia.
 - **`destacados`**: los platos del carrusel «Sabores que tienes que probar».
   - `platoId` debe coincidir con un `id` de `carta.ts`. El nombre y el precio salen de ahí, así que se actualizan solos.
   - `descripcion` es una frase corta.
-  - `fondo` y `acento` son los colores de ese plato en el carrusel.
+  - `acento` es el color del resplandor detrás de ese plato.
   - `foto` usa `{ clave: "platos/ceviche", alt: "…", confirmada: true }`.
 - **`fotosHistoria`** y **`galeria`**: listas de fotos.
 
@@ -56,7 +57,7 @@ Cada plato tiene `id`, `nombre`, `descripcion`, `precio` (número sin puntos: `1
 
 Las fotos con `confirmada: false` solo aparecen en la vista previa.
 
-Las cabeceras de cada categoría de la carta (`fotos/categorias/`) son las mismas de la carta en línea actual. Para quitarlas, cambia `fotosCategorias.usar` a `false`.
+Para el carrusel 3D funcionan mejor las fotos **recortadas con fondo transparente** (PNG o WebP), igual que las actuales, porque el plato "flota" sobre el fondo oscuro.
 
 ### Carta en PDF
 Copia el archivo a `public/carta-roccoto.pdf` y define `cartaPdf: "carta-roccoto.pdf"` en `sitio.ts`.
