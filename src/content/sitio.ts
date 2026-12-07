@@ -53,8 +53,8 @@ export const horario: { dias: Texto; horas: Texto }[] | null = null;
  * Mientras ambos estén en null, la sección Opiniones no aparece en la versión pública.
  */
 export const google = {
-  /** Abre Google Maps con la ficha del local (búsqueda por nombre y dirección exacta). */
-  fichaUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Ají Rocoto, Manuel Rodríguez 781, Copiapó")}` as string | null,
+  /** Enlace "Compartir" de la ficha de Google, entregado por el restaurante. */
+  fichaUrl: "https://share.google/3IjghiITWVJzrRLeh" as string | null,
   resenaUrl: null as string | null,
   /**
    * Reseñas reales copiadas de Google, SOLO con autorización del restaurante.

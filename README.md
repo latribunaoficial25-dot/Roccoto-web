@@ -39,7 +39,7 @@ Todo el contenido está en `src/content/`. No hace falta tocar los componentes.
   ];
   ```
 - **`google`**:
-  - `fichaUrl`: hoy abre Google Maps buscando «Ají Rocoto, Manuel Rodríguez 781, Copiapó». Puedes reemplazarlo por el enlace «Compartir» de la ficha.
+  - `fichaUrl`: enlace «Compartir» de la ficha de Google (botón «Ver opiniones en Google»).
   - `resenaUrl`: enlace «Pedir reseñas» del Perfil de Empresa de Google. Al completarlo aparece el botón «Dejar una reseña».
   - `resenasAprobadas`: reseñas reales, solo con autorización.
   - Nunca se muestran estrellas ni puntajes inventados.

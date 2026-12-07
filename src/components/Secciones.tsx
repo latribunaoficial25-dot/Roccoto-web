@@ -301,8 +301,8 @@ export function Opiniones() {
         )}
 
         <Pendiente className="mt-8 max-w-2xl">
-          “Ver opiniones en Google” abre Google Maps buscando Ají Rocoto en Manuel Rodríguez 781. Para “Dejar una reseña” falta el enlace “Pedir
-          reseñas” del Perfil de Empresa de Google. No se muestran reseñas, estrellas ni puntajes hasta contar con reseñas reales aprobadas.
+          Faltan las reseñas destacadas: copiar textualmente desde Google (texto, nombre como aparece y fecha) las que el restaurante quiera
+          mostrar. Para “Dejar una reseña” falta el enlace “Pedir reseñas” del Perfil de Empresa de Google. No se inventan reseñas ni puntajes.
         </Pendiente>
 
         {(fichaUrl || resenaUrl) && (
