@@ -117,6 +117,8 @@ export function Carta() {
         </div>
         {!negocio.cartaPdf && <Pendiente className="mt-6 max-w-xl">¿Existe la carta en PDF? Si la envían, se agrega un botón de descarga.</Pendiente>}
 
+        <MenuDelDia />
+
         {/* Pestañas de categorías */}
         <div
           role="tablist"
@@ -328,5 +330,48 @@ function Tarjeta({ p, categoria, compacta = false, conId = true }: { p: PlatoLoc
         </a>
       )}
     </article>
+  );
+}
+
+/** Destacado del menú de martes a viernes: visible antes de las categorías, con acceso directo a WhatsApp. */
+function MenuDelDia() {
+  const { t } = useIdioma();
+  const m = t.menuDia;
+  return (
+    <aside
+      id="menu-del-dia"
+      aria-labelledby="titulo-menu-dia"
+      className="relative mt-10 overflow-hidden rounded-[1.75rem] bg-gradient-to-r from-oro/40 via-white/10 to-rocoto/40 p-px"
+    >
+      <div className="relative grid gap-5 rounded-[calc(1.75rem-1px)] bg-noche-900/95 p-5 sm:gap-6 sm:p-8 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-10">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-maiz/15 blur-3xl" />
+        <div className="relative">
+          <p className="eyebrow text-maiz">{m.eyebrow}</p>
+          <h3 id="titulo-menu-dia" className="mt-2 text-3xl leading-tight sm:text-4xl">
+            {m.titulo[0]} <em className="text-maiz">{m.titulo[1]}</em>
+          </h3>
+        </div>
+        <div className="relative">
+          <p className="hidden text-sm text-crema-suave sm:block">{m.texto}</p>
+          <ul className="flex flex-wrap gap-2 sm:mt-3">
+            {m.incluye.map((x, i) => (
+              <li key={x} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-1 pr-3 text-[0.82rem] font-semibold sm:py-1.5 sm:pl-1.5 sm:pr-4 sm:text-sm">
+                <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-maiz/15 font-titulo text-sm text-maiz">
+                  {i + 1}
+                </span>
+                {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative flex flex-col gap-2 lg:items-end">
+          <a href={whatsapp(t.wa.menuDia)} target="_blank" rel="noopener" className="btn-maiz">
+            <IconoWhatsApp />
+            {m.cta}
+          </a>
+          <p className="text-xs text-crema-tenue lg:text-right">{m.nota}</p>
+        </div>
+      </div>
+    </aside>
   );
 }

@@ -6,6 +6,7 @@
 
 export type Idioma = "es" | "en" | "pt";
 
+type Cotizacion = { empresa: string; contacto: string; personas: string; fecha: string; detalle: string };
 type Reserva = { personas: number; fecha: string; hora: string; nombre: string; comentario: string };
 
 const es = {
@@ -73,6 +74,34 @@ const es = {
     consultarPor: (n: string) => `Consultar por ${n} en WhatsApp`,
     consultar: "Consultar",
     consultarPrecio: "Consultar precio",
+  },
+  menuDia: {
+    eyebrow: "Menú del día",
+    titulo: ["Menú de", "martes a viernes"] as [string, string],
+    texto: "Una propuesta distinta cada día, con todo incluido:",
+    incluye: ["Entrada", "Fondo", "Postre", "Pan y salsas de la casa"],
+    cta: "Consultar las opciones de hoy",
+    nota: "Las opciones cambian a diario: pregúntanos por WhatsApp.",
+  },
+  empresas: {
+    modoMesa: "Reservar mesa",
+    modoEmpresa: "Cotización para empresas",
+    eyebrow: "Empresas",
+    titulo: "Cotizaciones empresariales",
+    texto: "¿Un almuerzo con tu equipo o una celebración de empresa? Cuéntanos qué necesitas y te enviamos una cotización por WhatsApp.",
+    cta: "Solicitar cotización",
+    empresa: "Empresa",
+    empresaPh: "Nombre de la empresa",
+    contacto: "Nombre de contacto",
+    contactoPh: "¿Con quién hablamos?",
+    personas: "Personas aproximadas",
+    fecha: "Fecha tentativa",
+    detalle: "Detalle",
+    detallePh: "Ej.: almuerzo de fin de año, preferencias de menú, presupuesto por persona…",
+    errEmpresa: "Escribe el nombre de la empresa.",
+    errPersonas: "Indica cuántas personas, aproximadamente.",
+    enviar: "Solicitar cotización por WhatsApp",
+    nota: "Te responderemos por WhatsApp con una propuesta.",
   },
   historia: {
     eyebrow: "Nuestra historia",
@@ -142,6 +171,13 @@ const es = {
   barra: { aria: "Accesos rápidos", carta: "Carta", reservar: "Reservar", comoLlegar: "Cómo llegar" },
   /** Mensajes precargados de WhatsApp. Son consultas: nunca confirman un pedido ni una reserva. */
   wa: {
+    menuDia: "Hola, Roccoto. ¿Cuáles son las opciones del menú de hoy?",
+    cotizacion: (c: Cotizacion) =>
+      `Hola, Roccoto. Quisiera solicitar una cotización empresarial para ${c.empresa}. Contacto: ${c.contacto}. ` +
+      `Personas aproximadas: ${c.personas}.` +
+      (c.fecha ? ` Fecha tentativa: ${c.fecha}.` : "") +
+      (c.detalle ? ` Detalle: ${c.detalle}.` : "") +
+      " Quedamos atentos a su propuesta.",
     consulta: "Hola, Roccoto. Quisiera hacer una consulta.",
     plato: (n: string) => `Hola, Roccoto. Quisiera consultar por el plato ${n}.`,
     horario: "Hola, Roccoto. ¿Cuál es su horario de atención?",
@@ -221,6 +257,34 @@ const en: Diccionario = {
     consultar: "Ask",
     consultarPrecio: "Ask for price",
   },
+  menuDia: {
+    eyebrow: "Daily set menu",
+    titulo: ["Set menu,", "Tuesday to Friday"],
+    texto: "A different option every day, all included:",
+    incluye: ["Starter", "Main course", "Dessert", "Bread and house sauces"],
+    cta: "Ask about today's options",
+    nota: "Options change daily: ask us on WhatsApp.",
+  },
+  empresas: {
+    modoMesa: "Book a table",
+    modoEmpresa: "Corporate quote",
+    eyebrow: "Companies",
+    titulo: "Corporate quotes",
+    texto: "A lunch with your team or a company celebration? Tell us what you need and we'll send you a quote on WhatsApp.",
+    cta: "Request a quote",
+    empresa: "Company",
+    empresaPh: "Company name",
+    contacto: "Contact name",
+    contactoPh: "Who should we talk to?",
+    personas: "Approximate guests",
+    fecha: "Tentative date",
+    detalle: "Details",
+    detallePh: "E.g. year-end lunch, menu preferences, budget per person…",
+    errEmpresa: "Please enter the company name.",
+    errPersonas: "Please enter an approximate number of guests.",
+    enviar: "Request a quote on WhatsApp",
+    nota: "We'll reply on WhatsApp with a proposal.",
+  },
   historia: {
     eyebrow: "Our story",
     titulo: ["From Ají Rocoto to", "Roccoto"],
@@ -288,6 +352,13 @@ const en: Diccionario = {
   },
   barra: { aria: "Quick links", carta: "Menu", reservar: "Book", comoLlegar: "Directions" },
   wa: {
+    menuDia: "Hello, Roccoto. What are today's set menu options?",
+    cotizacion: (c) =>
+      `Hello, Roccoto. I'd like to request a corporate quote for ${c.empresa}. Contact: ${c.contacto}. ` +
+      `Approximate guests: ${c.personas}.` +
+      (c.fecha ? ` Tentative date: ${c.fecha}.` : "") +
+      (c.detalle ? ` Details: ${c.detalle}.` : "") +
+      " We look forward to your proposal.",
     consulta: "Hello, Roccoto. I have a question.",
     plato: (n) => `Hello, Roccoto. I'd like to ask about the dish ${n}.`,
     horario: "Hello, Roccoto. What are your opening hours?",
@@ -365,6 +436,34 @@ const pt: Diccionario = {
     consultar: "Perguntar",
     consultarPrecio: "Consultar preço",
   },
+  menuDia: {
+    eyebrow: "Menu do dia",
+    titulo: ["Menu de", "terça a sexta"],
+    texto: "Uma proposta diferente a cada dia, com tudo incluído:",
+    incluye: ["Entrada", "Prato principal", "Sobremesa", "Pão e molhos da casa"],
+    cta: "Consultar as opções de hoje",
+    nota: "As opções mudam diariamente: pergunte pelo WhatsApp.",
+  },
+  empresas: {
+    modoMesa: "Reservar mesa",
+    modoEmpresa: "Orçamento para empresas",
+    eyebrow: "Empresas",
+    titulo: "Orçamentos empresariais",
+    texto: "Um almoço com sua equipe ou uma comemoração da empresa? Conte o que precisa e enviamos um orçamento pelo WhatsApp.",
+    cta: "Solicitar orçamento",
+    empresa: "Empresa",
+    empresaPh: "Nome da empresa",
+    contacto: "Nome do contato",
+    contactoPh: "Com quem falamos?",
+    personas: "Pessoas aproximadas",
+    fecha: "Data provável",
+    detalle: "Detalhes",
+    detallePh: "Ex.: almoço de fim de ano, preferências de cardápio, orçamento por pessoa…",
+    errEmpresa: "Escreva o nome da empresa.",
+    errPersonas: "Informe quantas pessoas, aproximadamente.",
+    enviar: "Solicitar orçamento pelo WhatsApp",
+    nota: "Responderemos pelo WhatsApp com uma proposta.",
+  },
   historia: {
     eyebrow: "Nossa história",
     titulo: ["De Ají Rocoto a", "Roccoto"],
@@ -432,6 +531,13 @@ const pt: Diccionario = {
   },
   barra: { aria: "Acessos rápidos", carta: "Cardápio", reservar: "Reservar", comoLlegar: "Como chegar" },
   wa: {
+    menuDia: "Olá, Roccoto. Quais são as opções do menu de hoje?",
+    cotizacion: (c) =>
+      `Olá, Roccoto. Gostaria de solicitar um orçamento empresarial para ${c.empresa}. Contato: ${c.contacto}. ` +
+      `Pessoas aproximadas: ${c.personas}.` +
+      (c.fecha ? ` Data provável: ${c.fecha}.` : "") +
+      (c.detalle ? ` Detalhes: ${c.detalle}.` : "") +
+      " Aguardamos sua proposta.",
     consulta: "Olá, Roccoto. Gostaria de fazer uma pergunta.",
     plato: (n) => `Olá, Roccoto. Gostaria de perguntar sobre o prato ${n}.`,
     horario: "Olá, Roccoto. Qual é o horário de funcionamento?",

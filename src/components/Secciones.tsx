@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { fotosHistoria, galeria, google, horario, mapa, negocio, reservas, textos, type Foto as TFoto } from "../content/sitio";
 import { tx, useIdioma } from "../i18n";
 import { BORRADOR, whatsapp } from "../lib/util";
 import { existeFoto, Foto } from "./Foto";
 import { Logo, useEnlacesNav } from "./Encabezado";
-import { IconoCarta, IconoCorreo, IconoEstrella, IconoInstagram, IconoMapa, IconoReloj, IconoWhatsApp } from "./Iconos";
+import { IconoCarta, IconoCorreo, IconoEstrella, IconoFlecha, IconoInstagram, IconoMaletin, IconoMapa, IconoReloj, IconoWhatsApp } from "./Iconos";
 import { Pendiente } from "./Pendiente";
 
 const visibles = (fotos: TFoto[]) => fotos.filter((f) => existeFoto(f.clave) && (f.confirmada || BORRADOR));
@@ -106,21 +106,80 @@ const fechaLarga = (iso: string, locale: string) => {
 type Datos = { nombre: string; personas: string; fecha: string; hora: string; comentario: string };
 type Errores = Partial<Record<keyof Datos, string>>;
 
+type DatosEmpresa = { empresa: string; contacto: string; personas: string; fecha: string; detalle: string };
+type ErroresEmpresa = Partial<Record<keyof DatosEmpresa, string>>;
+type Modo = "mesa" | "empresa";
+
 export function Reservas() {
   const { t, locale } = useIdioma();
   const r = t.reservas;
+  const em = t.empresas;
+  const [modo, setModo] = useState<Modo>("mesa");
   const [datos, setDatos] = useState<Datos>({ nombre: "", personas: "2", fecha: "", hora: "", comentario: "" });
   const [errores, setErrores] = useState<Errores>({});
+  const [empresa, setEmpresa] = useState<DatosEmpresa>({ empresa: "", contacto: "", personas: "", fecha: "", detalle: "" });
+  const [erroresEmp, setErroresEmp] = useState<ErroresEmpresa>({});
   const [enlace, setEnlace] = useState<string | null>(null);
+
+  // El enlace #cotizaciones abre directamente el formulario para empresas.
+  useEffect(() => {
+    const revisar = () => location.hash === "#cotizaciones" && setModo("empresa");
+    revisar();
+    window.addEventListener("hashchange", revisar);
+    return () => window.removeEventListener("hashchange", revisar);
+  }, []);
+
+  const elegir = (m: Modo) => {
+    setModo(m);
+    setEnlace(null);
+  };
+  const irAEmpresas = () => {
+    elegir("empresa");
+    const form = document.getElementById("form-reservas");
+    if (form && form.getBoundingClientRect().top > innerHeight * 0.5) {
+      form.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
+    requestAnimationFrame(() => document.getElementById("emp-empresa")?.focus({ preventScroll: true }));
+  };
 
   const cambiar = (k: keyof Datos) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setDatos((d) => ({ ...d, [k]: e.target.value }));
     setErrores((er) => ({ ...er, [k]: undefined }));
     setEnlace(null);
   };
+  const cambiarEmp = (k: keyof DatosEmpresa) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setEmpresa((d) => ({ ...d, [k]: e.target.value }));
+    setErroresEmp((er) => ({ ...er, [k]: undefined }));
+    setEnlace(null);
+  };
+
+  const abrir = (msg: string) => {
+    const url = whatsapp(msg);
+    setEnlace(url);
+    window.open(url, "_blank", "noopener");
+  };
 
   const enviar = (e: FormEvent) => {
     e.preventDefault();
+    if (modo === "empresa") {
+      const err: ErroresEmpresa = {};
+      if (empresa.empresa.trim().length < 2) err.empresa = em.errEmpresa;
+      if (empresa.contacto.trim().length < 2) err.contacto = r.errNombre;
+      if (!(Number(empresa.personas) > 0)) err.personas = em.errPersonas;
+      if (empresa.fecha && empresa.fecha < hoyLocal()) err.fecha = r.errPasada;
+      setErroresEmp(err);
+      const primero = Object.keys(err)[0];
+      if (primero) return document.getElementById(`emp-${primero}`)?.focus();
+      return abrir(
+        t.wa.cotizacion({
+          empresa: empresa.empresa.trim(),
+          contacto: empresa.contacto.trim(),
+          personas: String(Number(empresa.personas)),
+          fecha: empresa.fecha ? fechaLarga(empresa.fecha, locale) : "",
+          detalle: empresa.detalle.trim(),
+        }),
+      );
+    }
     const err: Errores = {};
     if (datos.nombre.trim().length < 2) err.nombre = r.errNombre;
     if (!datos.fecha) err.fecha = r.errFecha;
@@ -128,20 +187,16 @@ export function Reservas() {
     if (!datos.hora) err.hora = r.errHora;
     setErrores(err);
     const primero = Object.keys(err)[0];
-    if (primero) {
-      document.getElementById(`res-${primero}`)?.focus();
-      return;
-    }
-    const msg = t.wa.reserva({
-      personas: Number(datos.personas),
-      fecha: fechaLarga(datos.fecha, locale),
-      hora: datos.hora,
-      nombre: datos.nombre.trim(),
-      comentario: datos.comentario.trim(),
-    });
-    const url = whatsapp(msg);
-    setEnlace(url);
-    window.open(url, "_blank", "noopener");
+    if (primero) return document.getElementById(`res-${primero}`)?.focus();
+    abrir(
+      t.wa.reserva({
+        personas: Number(datos.personas),
+        fecha: fechaLarga(datos.fecha, locale),
+        hora: datos.hora,
+        nombre: datos.nombre.trim(),
+        comentario: datos.comentario.trim(),
+      }),
+    );
   };
 
   const props = (k: keyof Datos) => ({
@@ -149,118 +204,208 @@ export function Reservas() {
     value: datos[k],
     onChange: cambiar(k),
     "aria-invalid": errores[k] ? true : undefined,
-    "aria-describedby": errores[k] ? `err-${k}` : undefined,
+    "aria-describedby": errores[k] ? `err-res-${k}` : undefined,
   });
-  const error = (k: keyof Datos) =>
-    errores[k] ? (
-      <p id={`err-${k}`} className="mt-1.5 text-sm font-medium text-rocoto-claro">
-        {errores[k]}
+  const propsEmp = (k: keyof DatosEmpresa) => ({
+    id: `emp-${k}`,
+    value: empresa[k],
+    onChange: cambiarEmp(k),
+    "aria-invalid": erroresEmp[k] ? true : undefined,
+    "aria-describedby": erroresEmp[k] ? `err-emp-${k}` : undefined,
+  });
+  const mensajeError = (id: string, texto?: string) =>
+    texto ? (
+      <p id={id} className="mt-1.5 text-sm font-medium text-rocoto-claro">
+        {texto}
       </p>
     ) : null;
-  const etiqueta = "mb-2 block text-sm font-semibold";
+  const etiqueta = "mb-2 block text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-crema-suave";
+  const opcional = <span className="font-normal normal-case tracking-normal text-crema-tenue">{r.opcional}</span>;
 
   return (
-    <section id="reservas" aria-labelledby="titulo-reservas" className="grano relative overflow-hidden bg-noche-900 py-20 sm:py-28">
-      <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/3 h-[26rem] w-[40rem] rounded-full bg-rocoto/20 blur-[140px]" />
-      <div className="contenedor relative grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-        <div>
-          <Titular
-            eyebrow={r.eyebrow}
-            id="titulo-reservas"
-            titulo={
-              <>
-                {r.titulo[0]} <em>{r.titulo[1]}</em>
-              </>
-            }
-          >
-            <p>{r.intro}</p>
-          </Titular>
-          <ol className="mt-10 space-y-6">
-            {r.pasos(negocio.whatsapp.visible).map(([paso, d], i) => (
-              <li key={paso} className="flex gap-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-maiz/40 font-titulo text-xl text-maiz">
-                  {i + 1}
-                </span>
-                <span>
-                  <span className="block font-semibold">{paso}</span>
-                  <span className="text-crema-suave">{d}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <Pendiente className="mt-8">
-            Condiciones de reserva (horario en que se aceptan, máximo de personas, anticipación). Hoy el formulario no limita horas porque el horario no
-            está confirmado.
-          </Pendiente>
-        </div>
+    <section id="reservas" aria-labelledby="titulo-reservas" className="grano relative overflow-hidden bg-noche-950 py-20 sm:py-28">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/4 h-[30rem] w-[30rem] rounded-full bg-rocoto/20 blur-[150px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 bottom-0 h-[26rem] w-[26rem] rounded-full bg-oro/15 blur-[150px]" />
+      <div id="cotizaciones" className="absolute top-0" aria-hidden="true" />
 
-        <form noValidate onSubmit={enviar} className="vidrio rounded-[2rem] p-6 sm:p-9" aria-describedby="nota-reserva">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label htmlFor="res-nombre" className={etiqueta}>
-                {r.nombre}
-              </label>
-              <input {...props("nombre")} type="text" autoComplete="name" className="campo" placeholder={r.nombrePh} />
-              {error("nombre")}
+      <div className="contenedor relative">
+        <div className="rounded-[2.5rem] bg-gradient-to-br from-oro/50 via-white/[0.06] to-rocoto/40 p-px shadow-[0_50px_120px_-40px_rgba(0,0,0,.9)]">
+          <div className="grid overflow-hidden rounded-[calc(2.5rem-1px)] bg-noche-900/95 lg:grid-cols-[0.95fr_1.05fr]">
+            {/* Panel de presentación */}
+            <div className="relative overflow-hidden p-7 sm:p-12">
+              <p
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-6 -left-2 select-none whitespace-nowrap font-titulo text-[7rem] italic leading-none text-transparent [-webkit-text-stroke:1px_rgba(201,163,106,.12)] sm:text-[9rem]"
+              >
+                Roccoto
+              </p>
+              <div className="relative">
+                <p className="eyebrow text-maiz">{r.eyebrow}</p>
+                <h2 id="titulo-reservas" className="mt-3 text-5xl leading-[0.95] sm:text-6xl">
+                  {r.titulo[0]} <em className="text-maiz">{r.titulo[1]}</em>
+                </h2>
+                <p className="mt-5 max-w-md text-lg leading-relaxed text-crema-suave">{r.intro}</p>
+
+                <ol className="mt-9 border-t border-white/[0.07]">
+                  {r.pasos(negocio.whatsapp.visible).map(([paso, d], i) => (
+                    <li key={paso} className="flex items-baseline gap-5 border-b border-white/[0.07] py-3.5 sm:py-4">
+                      <span className="w-8 shrink-0 font-titulo text-2xl italic leading-none text-oro">{String(i + 1).padStart(2, "0")}</span>
+                      <span>
+                        <span className="block font-semibold">{paso}</span>
+                        <span className="hidden text-[0.95rem] text-crema-suave sm:block">{d}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+
+                <div className="mt-9 rounded-3xl border border-oro/25 bg-gradient-to-br from-oro/[0.12] to-transparent p-5 sm:p-6">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-oro/15 text-oro">
+                      <IconoMaletin />
+                    </span>
+                    <div>
+                      <p className="eyebrow text-[0.65rem] text-oro">{em.eyebrow}</p>
+                      <h3 className="mt-1 text-2xl leading-tight sm:text-3xl">{em.titulo}</h3>
+                      <p className="mt-2 text-[0.95rem] leading-relaxed text-crema-suave">{em.texto}</p>
+                      <button type="button" onClick={irAEmpresas} className="btn-cristal mt-4 min-h-[44px] whitespace-nowrap px-5 text-sm">
+                        {em.cta}
+                        <IconoFlecha className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <Pendiente className="mt-6">
+                  Condiciones de reserva (horario en que se aceptan, máximo de personas, anticipación). Hoy el formulario no limita horas porque el horario
+                  no está confirmado.
+                </Pendiente>
+              </div>
             </div>
-            <div>
-              <label htmlFor="res-fecha" className={etiqueta}>
-                {r.fecha}
-              </label>
-              <input {...props("fecha")} type="date" min={hoyLocal()} className="campo [color-scheme:dark]" />
-              {error("fecha")}
-            </div>
-            <div>
-              <label htmlFor="res-hora" className={etiqueta}>
-                {r.hora}
-              </label>
-              <input {...props("hora")} type="time" step={900} className="campo [color-scheme:dark]" />
-              {error("hora")}
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="res-personas" className={etiqueta}>
-                {r.personas}
-              </label>
-              <select {...props("personas")} className="campo [color-scheme:dark]">
-                {Array.from({ length: reservas.maxPersonas }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>
-                    {r.persona(n)}
-                  </option>
+
+            {/* Formulario */}
+            <form
+              id="form-reservas"
+              noValidate
+              onSubmit={enviar}
+              aria-describedby="nota-reserva"
+              className="relative scroll-mt-24 border-t border-white/[0.07] bg-white/[0.02] p-7 sm:p-12 lg:border-l lg:border-t-0"
+            >
+              <div role="group" aria-label={r.eyebrow} className="grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-noche-950/70 p-1">
+                {(["mesa", "empresa"] as Modo[]).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={modo === m}
+                    onClick={() => elegir(m)}
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-3 text-center text-sm font-semibold leading-tight transition-all duration-300 ${
+                      modo === m ? "bg-crema text-noche-950 shadow-[0_8px_24px_-8px_rgba(244,236,223,.45)]" : "text-crema-suave hover:text-crema"
+                    }`}
+                  >
+                    {m === "empresa" && <IconoMaletin className="hidden h-4 w-4 shrink-0 sm:block" />}
+                    {m === "mesa" ? em.modoMesa : em.modoEmpresa}
+                  </button>
                 ))}
-              </select>
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="res-comentario" className={etiqueta}>
-                {r.comentario} <span className="font-normal text-crema-tenue">{r.opcional}</span>
-              </label>
-              <textarea
-                id="res-comentario"
-                value={datos.comentario}
-                onChange={cambiar("comentario")}
-                rows={3}
-                maxLength={300}
-                className="campo h-auto py-3"
-                placeholder={r.comentarioPh}
-              />
-            </div>
+              </div>
+
+              {modo === "mesa" ? (
+                <div key="mesa" className="animate-entrar mt-8 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5">
+                  <div className="col-span-2">
+                    <label htmlFor="res-nombre" className={etiqueta}>
+                      {r.nombre}
+                    </label>
+                    <input {...props("nombre")} type="text" autoComplete="name" className="campo" placeholder={r.nombrePh} />
+                    {mensajeError("err-res-nombre", errores.nombre)}
+                  </div>
+                  <div>
+                    <label htmlFor="res-fecha" className={etiqueta}>
+                      {r.fecha}
+                    </label>
+                    <input {...props("fecha")} type="date" min={hoyLocal()} className="campo [color-scheme:dark]" />
+                    {mensajeError("err-res-fecha", errores.fecha)}
+                  </div>
+                  <div>
+                    <label htmlFor="res-hora" className={etiqueta}>
+                      {r.hora}
+                    </label>
+                    <input {...props("hora")} type="time" step={900} className="campo [color-scheme:dark]" />
+                    {mensajeError("err-res-hora", errores.hora)}
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="res-personas" className={etiqueta}>
+                      {r.personas}
+                    </label>
+                    <select {...props("personas")} className="campo [color-scheme:dark]">
+                      {Array.from({ length: reservas.maxPersonas }, (_, i) => i + 1).map((n) => (
+                        <option key={n} value={n}>
+                          {r.persona(n)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="res-comentario" className={etiqueta}>
+                      {r.comentario} {opcional}
+                    </label>
+                    <textarea {...props("comentario")} rows={3} maxLength={300} className="campo h-auto py-3" placeholder={r.comentarioPh} />
+                  </div>
+                </div>
+              ) : (
+                <div key="empresa" className="animate-entrar mt-8 grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="emp-empresa" className={etiqueta}>
+                      {em.empresa}
+                    </label>
+                    <input {...propsEmp("empresa")} type="text" autoComplete="organization" className="campo" placeholder={em.empresaPh} />
+                    {mensajeError("err-emp-empresa", erroresEmp.empresa)}
+                  </div>
+                  <div>
+                    <label htmlFor="emp-contacto" className={etiqueta}>
+                      {em.contacto}
+                    </label>
+                    <input {...propsEmp("contacto")} type="text" autoComplete="name" className="campo" placeholder={em.contactoPh} />
+                    {mensajeError("err-emp-contacto", erroresEmp.contacto)}
+                  </div>
+                  <div>
+                    <label htmlFor="emp-personas" className={etiqueta}>
+                      {em.personas}
+                    </label>
+                    <input {...propsEmp("personas")} type="number" inputMode="numeric" min={1} className="campo" placeholder="30" />
+                    {mensajeError("err-emp-personas", erroresEmp.personas)}
+                  </div>
+                  <div>
+                    <label htmlFor="emp-fecha" className={etiqueta}>
+                      {em.fecha} {opcional}
+                    </label>
+                    <input {...propsEmp("fecha")} type="date" min={hoyLocal()} className="campo [color-scheme:dark]" />
+                    {mensajeError("err-emp-fecha", erroresEmp.fecha)}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="emp-detalle" className={etiqueta}>
+                      {em.detalle} {opcional}
+                    </label>
+                    <textarea {...propsEmp("detalle")} rows={4} maxLength={500} className="campo h-auto py-3" placeholder={em.detallePh} />
+                  </div>
+                </div>
+              )}
+
+              <button type="submit" className="btn-maiz mt-8 w-full">
+                <IconoWhatsApp />
+                {modo === "mesa" ? r.enviar : em.enviar}
+              </button>
+              <p id="nota-reserva" className="mt-4 text-center text-sm text-crema-tenue">
+                {modo === "mesa" ? r.nota : em.nota}
+              </p>
+              {enlace && (
+                <p className="mt-4 rounded-xl border border-verde/40 bg-verde/10 p-4 text-center text-sm" role="status">
+                  {r.abierto}{" "}
+                  <a href={enlace} target="_blank" rel="noopener" className="font-semibold underline underline-offset-4">
+                    {r.tocaAqui}
+                  </a>
+                  .
+                </p>
+              )}
+            </form>
           </div>
-          <button type="submit" className="btn-maiz mt-7 w-full">
-            <IconoWhatsApp />
-            {r.enviar}
-          </button>
-          <p id="nota-reserva" className="mt-4 text-center text-sm text-crema-tenue">
-            {r.nota}
-          </p>
-          {enlace && (
-            <p className="mt-4 rounded-xl border border-verde/40 bg-verde/10 p-4 text-center text-sm" role="status">
-              {r.abierto}{" "}
-              <a href={enlace} target="_blank" rel="noopener" className="font-semibold underline underline-offset-4">
-                {r.tocaAqui}
-              </a>
-              .
-            </p>
-          )}
-        </form>
+        </div>
       </div>
     </section>
   );
