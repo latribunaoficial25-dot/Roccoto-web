@@ -1,23 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import { google } from "../content/sitio";
+import { useIdioma } from "../i18n";
 import { BORRADOR, whatsapp } from "../lib/util";
 import { IconoCerrar, IconoMenu, IconoWhatsApp } from "./Iconos";
-
-// Rutas relativas: el sitio funciona en la raíz del dominio o en una subcarpeta.
-const base = "";
+import { SelectorIdioma } from "./SelectorIdioma";
 
 export const mostrarOpiniones = BORRADOR || !!google.fichaUrl || google.resenasAprobadas.length > 0;
 
-export const enlacesNav = [
-  { href: "#inicio", texto: "Inicio" },
-  { href: "#carta", texto: "Nuestra carta" },
-  { href: "#historia", texto: "Nuestra historia" },
-  { href: "#reservas", texto: "Reservas" },
-  ...(mostrarOpiniones ? [{ href: "#opiniones", texto: "Opiniones" }] : []),
-  { href: "#visitanos", texto: "Visítanos" },
-];
+export function useEnlacesNav() {
+  const { t } = useIdioma();
+  return [
+    { href: "#inicio", texto: t.nav.inicio },
+    { href: "#carta", texto: t.nav.carta },
+    { href: "#historia", texto: t.nav.historia },
+    { href: "#reservas", texto: t.nav.reservas },
+    ...(mostrarOpiniones ? [{ href: "#opiniones", texto: t.nav.opiniones }] : []),
+    { href: "#visitanos", texto: t.nav.visitanos },
+  ];
+}
 
 export function Logo({ tam = 44 }: { tam?: number }) {
+  // Rutas relativas: el sitio funciona en la raíz del dominio o en una subcarpeta.
+  const { raiz: base } = useIdioma();
   return (
     <img
       src={`${base}img/logo-128.webp`}
@@ -32,6 +36,8 @@ export function Logo({ tam = 44 }: { tam?: number }) {
 }
 
 export function Encabezado() {
+  const { t } = useIdioma();
+  const enlacesNav = useEnlacesNav();
   const [abierto, setAbierto] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -72,17 +78,17 @@ export function Encabezado() {
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-maiz focus:px-4 focus:py-2 focus:text-noche-950"
       >
-        Saltar al contenido
+        {t.encabezado.saltar}
       </a>
       <div className="contenedor flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
-        <a href="#inicio" className="flex items-center gap-3" aria-label="Roccoto, ir al inicio">
+        <a href="#inicio" className="flex items-center gap-3" aria-label={t.encabezado.irInicio}>
           <Logo />
           <span className="font-titulo text-[1.9rem] leading-none text-crema">
             Roccoto
           </span>
         </a>
 
-        <nav aria-label="Principal" className="hidden lg:block">
+        <nav aria-label={t.encabezado.principal} className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {enlacesNav.map((e) => (
               <li key={e.href}>
@@ -99,24 +105,25 @@ export function Encabezado() {
 
         <div className="flex items-center gap-2">
           <a
-            href={whatsapp()}
+            href={whatsapp(t.wa.consulta)}
             target="_blank"
             rel="noopener"
-            aria-label="Escríbenos por WhatsApp"
+            aria-label={t.encabezado.escribenos}
             className="btn-cristal hidden min-h-[44px] w-11 px-0 sm:inline-flex"
           >
             <IconoWhatsApp />
           </a>
           <a href="#reservas" className="btn-maiz hidden min-h-[44px] px-5 sm:inline-flex">
-            Reservar
+            {t.encabezado.reservar}
           </a>
+          <SelectorIdioma />
           <button
             ref={boton}
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-full text-crema hover:bg-white/10 lg:hidden"
             aria-expanded={abierto}
             aria-controls="menu-movil"
-            aria-label="Abrir menú"
+            aria-label={t.encabezado.abrirMenu}
             onClick={() => setAbierto(true)}
           >
             <IconoMenu />
@@ -130,7 +137,7 @@ export function Encabezado() {
           ref={panel}
           role="dialog"
           aria-modal="true"
-          aria-label="Menú"
+          aria-label={t.encabezado.menu}
           className="fixed inset-0 z-50 flex flex-col bg-noche-950 text-crema lg:hidden"
         >
           <div className="contenedor flex h-16 items-center justify-between">
@@ -141,14 +148,14 @@ export function Encabezado() {
             <button
               type="button"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"
-              aria-label="Cerrar menú"
+              aria-label={t.encabezado.cerrarMenu}
               onClick={() => setAbierto(false)}
             >
               <IconoCerrar />
             </button>
           </div>
           <div className="greca opacity-60" aria-hidden="true" />
-          <nav aria-label="Menú móvil" className="contenedor flex-1 overflow-y-auto py-6">
+          <nav aria-label={t.encabezado.menuMovil} className="contenedor flex-1 overflow-y-auto py-6">
             <ul className="space-y-1">
               {enlacesNav.map((e) => (
                 <li key={e.href}>
@@ -165,11 +172,11 @@ export function Encabezado() {
           </nav>
           <div className="contenedor grid gap-3 pb-8">
             <a href="#reservas" onClick={() => setAbierto(false)} className="btn-maiz w-full">
-              Reservar una mesa
+              {t.encabezado.reservarMesa}
             </a>
-            <a href={whatsapp()} target="_blank" rel="noopener" className="btn-cristal w-full">
+            <a href={whatsapp(t.wa.consulta)} target="_blank" rel="noopener" className="btn-cristal w-full">
               <IconoWhatsApp />
-              Escríbenos por WhatsApp
+              {t.encabezado.escribenos}
             </a>
           </div>
         </div>

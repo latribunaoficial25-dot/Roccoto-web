@@ -9,13 +9,21 @@ Stack: Vite + React + TypeScript + Tailwind CSS. El carrusel usa Embla. El HTML 
 | Comando | Qué hace |
 |---|---|
 | `npm install` | Instala dependencias (una vez). |
-| `npm run dev` | Servidor local para editar (http://localhost:5173). |
-| `npm run imagenes` | Optimiza las fotos de `/fotos` (webp 480/960/1600 px) y actualiza el manifiesto. |
+| `npm run dev` | Servidor local para editar (http://localhost:5173). Para ver otro idioma: `?idioma=en` o `?idioma=pt`. |
+| `npm run imagenes` | Optimiza las fotos de `/fotos` (webp 480/800/1254 px) y actualiza el manifiesto. |
 | `npm run build` | Versión **pública** en `dist/`. Oculta todo lo pendiente. |
 | `npm run build:borrador` | Vista previa con marcadores amarillos de contenido pendiente (`noindex`). |
-| `SITE_URL=https://dominio.cl npm run build` | Igual que `build`, y además genera `canonical`, `sitemap.xml` y `robots.txt`. |
+| `SITE_URL=https://dominio.cl npm run build` | Igual que `build`, y además genera `canonical`, `hreflang`, `sitemap.xml` y `robots.txt`. |
 
 Para publicar en Netlify: comando de build `npm run build`, carpeta `dist`, y la variable `SITE_URL` cuando el dominio esté definido.
+
+## Idiomas
+El sitio se publica en tres páginas: español en `/`, inglés en `/en/` y portugués en `/pt/`. El selector del encabezado (ícono de globo) cambia entre ellas y mantiene la sección en la que estaba la persona.
+
+- **Textos de la interfaz** (botones, formulario, mensajes de WhatsApp): `src/i18n/textos.ts`.
+- **Textos del restaurante** (titular, historia, carrusel, descripciones de fotos): `src/content/sitio.ts`, en formato `{ es: "…", en: "…", pt: "…" }`. Si falta una traducción, se muestra el español.
+- **Carta traducida**: `src/content/carta.traducciones.ts`, por `id` de plato. Los platos peruanos con nombre propio (ceviche, causa, chaufa…) mantienen su nombre. Cuando el nombre se traduce, la web muestra debajo el nombre original en español. Los precios se muestran igual en todos los idiomas, en pesos chilenos.
+- Los mensajes de WhatsApp se escriben en el idioma de la página, pero el plato siempre va con su nombre original en español, para que el equipo lo reconozca.
 
 ## Dónde se edita cada cosa
 
@@ -31,14 +39,15 @@ Todo el contenido está en `src/content/`. No hace falta tocar los componentes.
   ];
   ```
 - **`google`**:
-  - `fichaUrl` y `resenaUrl` (enlaces exactos de la ficha). Al completarlos aparece la sección Opiniones con «Ver opiniones en Google» y «Dejar una reseña».
+  - `fichaUrl`: hoy abre Google Maps buscando «Ají Rocoto, Manuel Rodríguez 781, Copiapó». Puedes reemplazarlo por el enlace «Compartir» de la ficha.
+  - `resenaUrl`: enlace «Pedir reseñas» del Perfil de Empresa de Google. Al completarlo aparece el botón «Dejar una reseña».
   - `resenasAprobadas`: reseñas reales, solo con autorización.
   - Nunca se muestran estrellas ni puntajes inventados.
 - **`reservas.maxPersonas`**: tope del selector de personas en el formulario de reservas. El formulario arma el mensaje y abre WhatsApp; la reserva se confirma cuando el restaurante responde.
-- **`textos`**: titular, bajada, título del carrusel y párrafos de la historia.
+- **`textos`**: titular, bajada, título del carrusel y párrafos de la historia, en los tres idiomas.
 - **`destacados`**: los platos del carrusel «Sabores que tienes que probar».
   - `platoId` debe coincidir con un `id` de `carta.ts`. El nombre y el precio salen de ahí, así que se actualizan solos.
-  - `descripcion` es una frase corta.
+  - `descripcion` es una frase corta, en los tres idiomas.
   - `acento` es el color del resplandor detrás de ese plato.
   - `foto` usa `{ clave: "platos/ceviche", alt: "…", confirmada: true }`.
 - **`fotosHistoria`** y **`galeria`**: listas de fotos.
@@ -46,7 +55,7 @@ Todo el contenido está en `src/content/`. No hace falta tocar los componentes.
 ### `src/content/carta.ts`: la carta
 Cada plato tiene `id`, `nombre`, `descripcion`, `precio` (número sin puntos: `14900` se muestra como `$14.900`) y, si corresponde, `variantes` (vaso/jarra, con agua/con leche).
 - `precio: null` muestra «Consultar precio».
-- Para agregar un plato, copia uno existente dentro de su categoría y cambia los datos.
+- Para agregar un plato, copia uno existente dentro de su categoría y cambia los datos. Luego agrega su traducción en `carta.traducciones.ts`. Si no la agregas, se muestra en español.
 - Para borrar un plato, elimina su bloque `{ … }`.
 - No cambies el `id` de un plato que esté en el carrusel.
 

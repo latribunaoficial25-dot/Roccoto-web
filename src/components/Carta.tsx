@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { carta, notaPrecios, type Categoria, type Plato } from "../content/carta";
 import { negocio } from "../content/sitio";
-import { normalizar, precio as formatoPrecio, textoPrecio, whatsappPlato } from "../lib/util";
+import { useCarta, useIdioma, type CategoriaLocal, type PlatoLocal } from "../i18n";
+import { nombreParaPedir, normalizar, precio as formatoPrecio, textoPrecio, whatsapp } from "../lib/util";
 import { IconoBuscar, IconoCerrar, IconoDescarga, IconoFlecha, IconoWhatsApp } from "./Iconos";
 import { Pendiente } from "./Pendiente";
 
-const totalPlatos = carta.reduce((n, c) => n + c.items.length, 0);
-const coincide = (p: Plato, q: string) => normalizar(`${p.nombre} ${p.descripcion ?? ""}`).includes(q);
-const esSimple = (c: Categoria) => c.items.every((p) => p.simple || !p.descripcion);
+// Busca en el idioma de la página y también por el nombre original en español.
+const coincide = (p: PlatoLocal, q: string) => normalizar(`${p.nombre} ${p.original ?? ""} ${p.descripcion ?? ""}`).includes(q);
+const esSimple = (c: CategoriaLocal) => c.items.every((p) => p.simple || !p.descripcion);
 
 export function Carta() {
+  const { t } = useIdioma();
+  const { carta, notaPrecios } = useCarta();
+  const totalPlatos = carta.reduce((n, c) => n + c.items.length, 0);
   const [activa, setActiva] = useState(carta[0].id);
   const [busqueda, setBusqueda] = useState("");
   const q = normalizar(busqueda.trim());
 
   const resultados = useMemo(
     () => (q ? carta.flatMap((c) => c.items.filter((p) => coincide(p, q)).map((p) => ({ p, c }))) : []),
-    [q],
+    [q, carta],
   );
 
   // Mantiene visible la categoría elegida en la barra de pestañas.
@@ -49,7 +52,7 @@ export function Carta() {
         tarjeta.classList.add("animate-resalte");
       }),
     );
-  }, []);
+  }, [carta]);
 
   useEffect(() => {
     irAPlato();
@@ -72,16 +75,16 @@ export function Carta() {
       <div className="contenedor relative">
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <p className="eyebrow text-maiz">{totalPlatos} preparaciones</p>
+            <p className="eyebrow text-maiz">{t.carta.preparaciones(totalPlatos)}</p>
             <h2 id="titulo-carta" className="mt-3 text-5xl leading-none sm:text-7xl">
-              Nuestra <em>carta</em>
+              {t.carta.titulo[0]} <em>{t.carta.titulo[1]}</em>
             </h2>
-            <p className="mt-4 max-w-xl text-lg text-crema-suave">Elige una categoría y desliza para recorrerla, o busca tu plato.</p>
+            <p className="mt-4 max-w-xl text-lg text-crema-suave">{t.carta.bajada}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="relative w-full sm:w-80">
               <label htmlFor="buscar-plato" className="sr-only">
-                Buscar en la carta
+                {t.carta.buscar}
               </label>
               <IconoBuscar className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-crema-tenue" />
               <input
@@ -89,7 +92,7 @@ export function Carta() {
                 type="search"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                placeholder="Buscar: ceviche, chaufa, lomo…"
+                placeholder={t.carta.placeholder}
                 autoComplete="off"
                 className="campo h-[52px] rounded-full pl-12 pr-12"
               />
@@ -97,7 +100,7 @@ export function Carta() {
                 <button
                   type="button"
                   onClick={() => setBusqueda("")}
-                  aria-label="Borrar búsqueda"
+                  aria-label={t.carta.borrar}
                   className="absolute right-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-crema-suave hover:bg-white/10"
                 >
                   <IconoCerrar className="h-5 w-5" />
@@ -107,7 +110,7 @@ export function Carta() {
             {negocio.cartaPdf && (
               <a href={negocio.cartaPdf} download className="btn-cristal">
                 <IconoDescarga />
-                Carta en PDF
+                {t.carta.pdf}
               </a>
             )}
           </div>
@@ -117,7 +120,7 @@ export function Carta() {
         {/* Pestañas de categorías */}
         <div
           role="tablist"
-          aria-label="Categorías de la carta"
+          aria-label={t.carta.categorias}
           className={`sin-barra -mx-5 mt-10 flex gap-2 overflow-x-auto px-5 pb-1 transition-opacity sm:-mx-8 sm:px-8 ${q ? "opacity-40" : ""}`}
         >
           {carta.map((c, i) => {
@@ -150,22 +153,18 @@ export function Carta() {
           {q && (
             <div>
               <p className="mb-4 text-sm text-crema-suave" aria-live="polite">
-                {resultados.length === 0
-                  ? `No encontramos “${busqueda}” en la carta.`
-                  : resultados.length === 1
-                    ? "1 plato encontrado"
-                    : `${resultados.length} platos encontrados`}
+                {resultados.length === 0 ? t.carta.sinResultados(busqueda) : t.carta.resultados(resultados.length)}
               </p>
               {resultados.length > 0 ? (
-                <Pista titulo="Resultados de búsqueda" filas={resultados.length > 3 ? 2 : 1}>
+                <Pista titulo={t.carta.resultadosTitulo} filas={resultados.length > 3 ? 2 : 1}>
                   {resultados.map(({ p, c }) => (
                     <Tarjeta key={p.id} p={p} categoria={c.titulo} conId={false} />
                   ))}
                 </Pista>
               ) : (
-                <a href={whatsappPlato(busqueda)} target="_blank" rel="noopener" className="btn-cristal">
+                <a href={whatsapp(t.wa.plato(busqueda))} target="_blank" rel="noopener" className="btn-cristal">
                   <IconoWhatsApp />
-                  Consultar por WhatsApp
+                  {t.hero.consultarWhatsapp}
                 </a>
               )}
             </div>
@@ -183,7 +182,7 @@ export function Carta() {
                   </h3>
                   <p className="text-sm text-crema-tenue">
                     {c.nota ? `${c.nota} · ` : ""}
-                    {c.items.length} {c.items.length === 1 ? "opción" : "opciones"}
+                    {t.carta.opciones(c.items.length)}
                   </p>
                 </div>
                 <Pista titulo={c.titulo} filas={filas} compacta={simple}>
@@ -199,7 +198,7 @@ export function Carta() {
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-crema-tenue sm:flex-row sm:items-center sm:justify-between">
           <p>{notaPrecios}</p>
           <a href={negocio.cartaEnLinea} target="_blank" rel="noopener" className="font-semibold text-crema-suave underline underline-offset-4 hover:text-crema">
-            Ver la carta en línea
+            {t.carta.enLinea}
           </a>
         </div>
       </div>
@@ -209,6 +208,7 @@ export function Carta() {
 
 /** Pista horizontal: se desliza con el dedo, la rueda/trackpad o las flechas, con encaje por tarjeta. */
 function Pista({ titulo, filas, compacta = false, children }: { titulo: string; filas: number; compacta?: boolean; children: React.ReactNode }) {
+  const { t } = useIdioma();
   const ref = useRef<HTMLDivElement>(null);
   const [bordes, setBordes] = useState({ inicio: true, fin: false });
 
@@ -244,7 +244,7 @@ function Pista({ titulo, filas, compacta = false, children }: { titulo: string; 
         ref={ref}
         onScroll={medir}
         role="region"
-        aria-label={`${titulo}: desliza hacia el lado para ver más`}
+        aria-label={t.carta.desliza(titulo)}
         tabIndex={0}
         className={`sin-barra -mx-5 grid snap-x snap-mandatory grid-flow-col gap-3 overflow-x-auto scroll-px-5 px-5 py-1 sm:-mx-8 sm:scroll-px-8 sm:gap-4 sm:px-8 ${columnas} ${filasClase}`}
       >
@@ -260,7 +260,7 @@ function Pista({ titulo, filas, compacta = false, children }: { titulo: string; 
           type="button"
           onClick={() => mover(-1)}
           disabled={bordes.inicio}
-          aria-label={`Ver anteriores: ${titulo}`}
+          aria-label={t.carta.verAnteriores(titulo)}
           className="vidrio inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/10 disabled:opacity-30"
         >
           <IconoFlecha dir="izq" />
@@ -269,7 +269,7 @@ function Pista({ titulo, filas, compacta = false, children }: { titulo: string; 
           type="button"
           onClick={() => mover(1)}
           disabled={bordes.fin}
-          aria-label={`Ver más: ${titulo}`}
+          aria-label={t.carta.verMas(titulo)}
           className="vidrio inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/10 disabled:opacity-30"
         >
           <IconoFlecha />
@@ -279,8 +279,9 @@ function Pista({ titulo, filas, compacta = false, children }: { titulo: string; 
   );
 }
 
-function Tarjeta({ p, categoria, compacta = false, conId = true }: { p: Plato; categoria?: string; compacta?: boolean; conId?: boolean }) {
-  const precio = p.variantes ? null : textoPrecio(p);
+function Tarjeta({ p, categoria, compacta = false, conId = true }: { p: PlatoLocal; categoria?: string; compacta?: boolean; conId?: boolean }) {
+  const { t } = useIdioma();
+  const precio = p.variantes ? null : textoPrecio(p, t.carta.consultarPrecio);
   return (
     <article
       id={conId ? `plato-${p.id}` : undefined}
@@ -299,6 +300,11 @@ function Tarjeta({ p, categoria, compacta = false, conId = true }: { p: Plato; c
           </p>
         )}
       </div>
+      {p.original && (
+        <p lang="es" className={`mt-0.5 italic text-crema-tenue ${compacta ? "text-[0.8rem]" : "text-sm"}`}>
+          {p.original}
+        </p>
+      )}
       {p.descripcion && <p className="mt-2 text-[0.92rem] leading-relaxed text-crema-suave">{p.descripcion}</p>}
       {p.variantes && (
         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.92rem]">
@@ -311,14 +317,14 @@ function Tarjeta({ p, categoria, compacta = false, conId = true }: { p: Plato; c
       )}
       {!compacta && (
         <a
-          href={whatsappPlato(p.nombre)}
+          href={whatsapp(t.wa.plato(nombreParaPedir(p)))}
           target="_blank"
           rel="noopener"
-          aria-label={`Consultar por ${p.nombre} en WhatsApp`}
+          aria-label={t.carta.consultarPor(p.nombre)}
           className="mt-auto inline-flex min-h-[44px] items-center gap-2 self-start pt-3 text-sm font-semibold text-crema-tenue transition-colors hover:text-verde"
         >
           <IconoWhatsApp className="h-4 w-4" />
-          Consultar
+          {t.carta.consultar}
         </a>
       )}
     </article>

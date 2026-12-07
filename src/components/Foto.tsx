@@ -1,9 +1,8 @@
 import manifiesto from "../content/imagenes.json";
+import { useIdioma } from "../i18n";
 
 type Entrada = { ancho: number; alto: number; fuentes: { src: string; w: number }[] };
 const imagenes = manifiesto as Record<string, Entrada>;
-// Rutas relativas: el sitio funciona en la raíz del dominio o en una subcarpeta.
-const base = "";
 
 type Props = {
   clave: string;
@@ -15,6 +14,8 @@ type Props = {
 
 /** Imagen responsiva con srcset webp, dimensiones fijas (sin saltos de diseño) y carga diferida. */
 export function Foto({ clave, alt, sizes, prioridad = false, className }: Props) {
+  // Rutas relativas: el sitio funciona en la raíz del dominio o en una subcarpeta (y en /en/, /pt/).
+  const { raiz: base } = useIdioma();
   const img = imagenes[clave];
   if (!img) return null;
   const mayor = img.fuentes[img.fuentes.length - 1];

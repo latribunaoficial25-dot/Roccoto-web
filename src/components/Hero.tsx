@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import type { EmblaCarouselType } from "embla-carousel";
 import { destacados, mapa, textos, type Destacado } from "../content/sitio";
-import { anclaPlato, BORRADOR, buscarPlato, textoPrecio, whatsappPlato } from "../lib/util";
+import { tx, useCarta, useIdioma } from "../i18n";
+import { anclaPlato, BORRADOR, buscarPlato, nombreParaPedir, textoPrecio, whatsapp } from "../lib/util";
 import { existeFoto, Foto } from "./Foto";
 import { IconoCarta, IconoFlecha, IconoMapa, IconoWhatsApp } from "./Iconos";
 
@@ -10,10 +11,6 @@ import { IconoCarta, IconoFlecha, IconoMapa, IconoWhatsApp } from "./Iconos";
 const fotoVisible = (d: Destacado) =>
   d.foto && existeFoto(d.foto.clave) && (d.foto.confirmada || BORRADOR) ? d.foto : null;
 
-const slides = destacados
-  .map((d) => ({ d, r: buscarPlato(d.platoId) }))
-  .filter((s): s is { d: Destacado; r: NonNullable<ReturnType<typeof buscarPlato>> } => !!s.r);
-const faltantes = destacados.filter((d) => !buscarPlato(d.platoId)).map((d) => d.platoId);
 
 function useMovimientoReducido() {
   const [reducido, setReducido] = useState(false);
@@ -30,6 +27,12 @@ function useMovimientoReducido() {
 const limitar = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 export function Hero() {
+  const { idioma, t } = useIdioma();
+  const { carta } = useCarta();
+  const slides = destacados
+    .map((d) => ({ d, r: buscarPlato(carta, d.platoId) }))
+    .filter((s): s is { d: Destacado; r: NonNullable<ReturnType<typeof buscarPlato>> } => !!s.r);
+  const faltantes = destacados.filter((d) => !buscarPlato(carta, d.platoId)).map((d) => d.platoId);
   const reducido = useMovimientoReducido();
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center", skipSnaps: false, duration: reducido ? 1 : 34 });
   const [actual, setActual] = useState(0);
@@ -83,7 +86,7 @@ export function Hero() {
     const alSeleccionar = () => {
       const i = emblaApi.selectedScrollSnap();
       setActual(i);
-      if (interactuado.current) setAnuncio(`Plato ${i + 1} de ${slides.length}: ${slides[i].r.plato.nombre}`);
+      if (interactuado.current) setAnuncio(t.hero.anuncio(i + 1, slides.length, slides[i].r.plato.nombre));
     };
     const marcar = () => (interactuado.current = true);
     alSeleccionar();
@@ -118,7 +121,7 @@ export function Hero() {
 
   const s = slides[actual] ?? slides[0];
   const acento = s.d.acento;
-  const precio = textoPrecio(s.r.plato);
+  const precio = textoPrecio(s.r.plato, t.carta.consultarPrecio);
 
   return (
     <section
@@ -142,20 +145,20 @@ export function Hero() {
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:gap-14">
           <div>
             <p className="eyebrow text-crema-suave">
-              Cocina peruana <span className="text-[color:var(--acento)] transition-colors duration-700">·</span> Copiapó
+              {t.hero.eyebrowCocina} <span className="text-[color:var(--acento)] transition-colors duration-700">·</span> Copiapó
             </p>
             <h1 id="titulo-inicio" className="mt-3 text-[2.6rem] leading-[0.95] sm:text-7xl lg:text-[5rem]">
-              El sabor del Perú, <em className="text-maiz">aquí en Copiapó</em>
+              {tx(textos.heroTitulo, idioma)} <em className="text-maiz">{tx(textos.heroTituloDestacado, idioma)}</em>
             </h1>
           </div>
           <AccionesHero className="hidden lg:block lg:pb-3" />
         </div>
       </div>
 
-      <div role="region" aria-roledescription="carrusel" aria-labelledby="titulo-carrusel" onKeyDown={tecla} className="relative sm:mt-2">
+      <div role="region" aria-roledescription={t.hero.carrusel} aria-labelledby="titulo-carrusel" onKeyDown={tecla} className="relative sm:mt-2">
         <h2 id="titulo-carrusel" className="contenedor eyebrow mt-8 flex items-center justify-center gap-3 font-texto text-crema-suave sm:mt-10">
           <span aria-hidden="true" className="h-px w-8 bg-white/20" />
-          {textos.carruselTitulo}
+          {tx(textos.carruselTitulo, idioma)}
           <span aria-hidden="true" className="h-px w-8 bg-white/20" />
         </h2>
 
@@ -183,8 +186,8 @@ export function Hero() {
                 <div
                   key={d.platoId}
                   role="group"
-                  aria-roledescription="diapositiva"
-                  aria-label={`${i + 1} de ${slides.length}: ${r.plato.nombre}`}
+                  aria-roledescription={t.hero.diapositiva}
+                  aria-label={`${t.hero.deTotal(i + 1, slides.length)}: ${r.plato.nombre}`}
                   aria-current={i === actual ? "true" : undefined}
                   className="min-w-0 shrink-0 grow-0 basis-[60%] sm:basis-[42%] lg:basis-[27%] xl:basis-[25%]"
                   onClick={() => i !== actual && ir(i)}
@@ -202,7 +205,7 @@ export function Hero() {
                       {foto ? (
                         <Foto
                           clave={foto.clave}
-                          alt={foto.alt}
+                          alt={tx(foto.alt, idioma)}
                           sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 27vw, (min-width: 640px) 42vw, 60vw"
                           prioridad={i === 0}
                           className="h-full w-full select-none object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,.55)] [-webkit-user-drag:none]"
@@ -229,17 +232,17 @@ export function Hero() {
                 {s.r.categoria.titulo}
               </p>
               <h3 className="mt-2 text-4xl leading-tight sm:text-6xl">{s.r.plato.nombre}</h3>
-              <p className="mt-3 max-w-xl text-base leading-relaxed text-crema-suave sm:text-lg">{s.d.descripcion}</p>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-crema-suave sm:text-lg">{tx(s.d.descripcion, idioma)}</p>
               {precio && <p className="mt-3 font-titulo text-3xl text-maiz">{precio}</p>}
             </div>
 
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <a href={`#${anclaPlato(s.r.plato.id)}`} className="btn-maiz">
-                Ver en la carta
+                {t.hero.verEnCarta}
               </a>
-              <a href={whatsappPlato(s.r.plato.nombre)} target="_blank" rel="noopener" className="btn-cristal">
+              <a href={whatsapp(t.wa.plato(nombreParaPedir(s.r.plato)))} target="_blank" rel="noopener" className="btn-cristal">
                 <IconoWhatsApp />
-                Consultar por WhatsApp
+                {t.hero.consultarWhatsapp}
               </a>
             </div>
 
@@ -247,18 +250,18 @@ export function Hero() {
               <button
                 type="button"
                 onClick={anterior}
-                aria-label="Plato anterior"
+                aria-label={t.hero.anterior}
                 className="vidrio inline-flex h-12 w-12 items-center justify-center rounded-full text-crema transition hover:border-white/30 hover:bg-white/10"
               >
                 <IconoFlecha dir="izq" />
               </button>
-              <div className="flex items-center" role="group" aria-label="Elegir plato">
+              <div className="flex items-center" role="group" aria-label={t.hero.elegir}>
                 {slides.map(({ r }, i) => (
                   <button
                     key={r.plato.id}
                     type="button"
                     onClick={() => ir(i)}
-                    aria-label={`Ir al plato ${i + 1}: ${r.plato.nombre}`}
+                    aria-label={t.hero.irA(i + 1, r.plato.nombre)}
                     aria-current={i === actual ? "true" : undefined}
                     className="group inline-flex h-11 w-7 items-center justify-center"
                   >
@@ -273,7 +276,7 @@ export function Hero() {
               <button
                 type="button"
                 onClick={siguiente}
-                aria-label="Plato siguiente"
+                aria-label={t.hero.siguiente}
                 className="vidrio inline-flex h-12 w-12 items-center justify-center rounded-full text-crema transition hover:border-white/30 hover:bg-white/10"
               >
                 <IconoFlecha />
@@ -295,17 +298,18 @@ export function Hero() {
 }
 
 function AccionesHero({ className = "" }: { className?: string }) {
+  const { idioma, t } = useIdioma();
   return (
     <div className={className}>
-      <p className="max-w-md text-lg leading-relaxed text-crema-suave">{textos.heroBajada}</p>
+      <p className="max-w-md text-lg leading-relaxed text-crema-suave">{tx(textos.heroBajada, idioma)}</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <a href="#carta" className="btn-maiz">
           <IconoCarta />
-          Explorar la carta
+          {t.hero.explorar}
         </a>
         <a href={mapa.comoLlegarUrl} target="_blank" rel="noopener" className="btn-cristal">
           <IconoMapa />
-          Cómo llegar
+          {t.hero.comoLlegar}
         </a>
       </div>
     </div>

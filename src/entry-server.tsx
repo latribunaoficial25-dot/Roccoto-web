@@ -2,23 +2,30 @@ import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import App from "./App";
 import { negocio } from "./content/sitio";
+import { ProveedorIdioma, type Idioma } from "./i18n";
+import { diccionarios, idiomas } from "./i18n/textos";
 
-export const render = () =>
+export { diccionarios, idiomas };
+
+export const render = (idioma: Idioma) =>
   renderToString(
     <StrictMode>
-      <App />
+      <ProveedorIdioma idioma={idioma}>
+        <App />
+      </ProveedorIdioma>
     </StrictMode>,
   );
 
 /** Datos estructurados (schema.org) solo con información confirmada. Sin horarios, coordenadas ni puntuaciones. */
-export const jsonLd = (urlSitio?: string) => ({
+export const jsonLd = (idioma: Idioma, urlPagina?: string, urlSitio?: string) => ({
   "@context": "https://schema.org",
   "@type": "Restaurant",
   name: negocio.marca,
   legalName: negocio.razonSocial,
   alternateName: negocio.nombreAnterior,
-  servesCuisine: "Peruana",
-  ...(urlSitio ? { url: urlSitio, image: `${urlSitio}/og.jpg`, hasMenu: `${urlSitio}/#carta` } : {}),
+  servesCuisine: diccionarios[idioma].meta.cocina,
+  inLanguage: idiomas.find((i) => i.id === idioma)!.locale,
+  ...(urlPagina && urlSitio ? { url: urlPagina, image: `${urlSitio}/og.jpg`, hasMenu: `${urlPagina}#carta` } : {}),
   address: {
     "@type": "PostalAddress",
     streetAddress: negocio.direccion.calle,

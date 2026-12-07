@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { fotosHistoria, galeria, google, horario, mapa, negocio, reservas, textos, type Foto as TFoto } from "../content/sitio";
+import { tx, useIdioma } from "../i18n";
 import { BORRADOR, whatsapp } from "../lib/util";
 import { existeFoto, Foto } from "./Foto";
-import { enlacesNav, Logo } from "./Encabezado";
+import { Logo, useEnlacesNav } from "./Encabezado";
 import { IconoCarta, IconoCorreo, IconoEstrella, IconoInstagram, IconoMapa, IconoReloj, IconoWhatsApp } from "./Iconos";
 import { Pendiente } from "./Pendiente";
 
@@ -23,15 +24,24 @@ function Titular({ eyebrow, titulo, id, children }: { eyebrow: string; titulo: R
 
 /* ───────────────────────── Historia ───────────────────────── */
 export function Historia() {
+  const { idioma, t, raiz } = useIdioma();
   const fotos = visibles(fotosHistoria);
   return (
     <section id="historia" aria-labelledby="titulo-historia" className="grano relative overflow-hidden bg-noche-950 py-20 sm:py-28">
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-10 h-[28rem] w-[28rem] rounded-full bg-maiz/10 blur-[130px]" />
       <div className="contenedor relative grid gap-14 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-20">
         <div>
-          <Titular eyebrow="Nuestra historia" id="titulo-historia" titulo={<>De Ají Rocoto a <em className="text-rocoto-claro">Roccoto</em></>}>
-            {textos.historia.map((t) => (
-              <p key={t.slice(0, 24)}>{t}</p>
+          <Titular
+            eyebrow={t.historia.eyebrow}
+            id="titulo-historia"
+            titulo={
+              <>
+                {t.historia.titulo[0]} <em className="text-rocoto-claro">{t.historia.titulo[1]}</em>
+              </>
+            }
+          >
+            {textos.historia.map((p, i) => (
+              <p key={i}>{tx(p, idioma)}</p>
             ))}
           </Titular>
           <Pendiente className="mt-6">
@@ -40,10 +50,10 @@ export function Historia() {
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#carta" className="btn-maiz">
               <IconoCarta />
-              Conoce nuestra carta
+              {t.historia.conoce}
             </a>
             <a href="#reservas" className="btn-cristal">
-              Reservar una mesa
+              {t.encabezado.reservarMesa}
             </a>
           </div>
         </div>
@@ -52,7 +62,7 @@ export function Historia() {
           <div className="grid grid-cols-2 gap-4">
             {fotos.slice(0, 3).map((f, i) => (
               <div key={f.clave} className={`overflow-hidden rounded-3xl ${i === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square"}`}>
-                <Foto clave={f.clave} alt={f.alt} sizes="(min-width: 1024px) 40vw, 90vw" className="h-full w-full object-cover" />
+                <Foto clave={f.clave} alt={tx(f.alt, idioma)} sizes="(min-width: 1024px) 40vw, 90vw" className="h-full w-full object-cover" />
               </div>
             ))}
           </div>
@@ -62,7 +72,7 @@ export function Historia() {
             <div aria-hidden="true" className="absolute inset-[8%] rounded-full border border-dashed border-oro/15" />
             <div aria-hidden="true" className="absolute inset-[18%] rounded-full bg-rocoto/25 blur-3xl" />
             <img
-              src="img/logo-320.webp"
+              src={`${raiz}img/logo-320.webp`}
               width={320}
               height={320}
               alt=""
@@ -86,15 +96,19 @@ const hoyLocal = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const fechaLarga = (iso: string) => {
+const fechaLarga = (iso: string, locale: string) => {
   const [a, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long" }).format(new Date(a, m - 1, d)).replace(",", "");
+  const f = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(new Date(a, m - 1, d));
+  // Español: "sábado, 19 de diciembre" → "sábado 19 de diciembre". Inglés y portugués mantienen la coma.
+  return locale.startsWith("es") ? f.replace(",", "") : f;
 };
 
 type Datos = { nombre: string; personas: string; fecha: string; hora: string; comentario: string };
 type Errores = Partial<Record<keyof Datos, string>>;
 
 export function Reservas() {
+  const { t, locale } = useIdioma();
+  const r = t.reservas;
   const [datos, setDatos] = useState<Datos>({ nombre: "", personas: "2", fecha: "", hora: "", comentario: "" });
   const [errores, setErrores] = useState<Errores>({});
   const [enlace, setEnlace] = useState<string | null>(null);
@@ -108,22 +122,23 @@ export function Reservas() {
   const enviar = (e: FormEvent) => {
     e.preventDefault();
     const err: Errores = {};
-    if (datos.nombre.trim().length < 2) err.nombre = "Escribe tu nombre.";
-    if (!datos.fecha) err.fecha = "Elige una fecha.";
-    else if (datos.fecha < hoyLocal()) err.fecha = "Esa fecha ya pasó.";
-    if (!datos.hora) err.hora = "Elige una hora.";
+    if (datos.nombre.trim().length < 2) err.nombre = r.errNombre;
+    if (!datos.fecha) err.fecha = r.errFecha;
+    else if (datos.fecha < hoyLocal()) err.fecha = r.errPasada;
+    if (!datos.hora) err.hora = r.errHora;
     setErrores(err);
     const primero = Object.keys(err)[0];
     if (primero) {
       document.getElementById(`res-${primero}`)?.focus();
       return;
     }
-    const n = Number(datos.personas);
-    const msg =
-      `Hola, Roccoto. Quisiera solicitar una reserva para ${n} ${n === 1 ? "persona" : "personas"} ` +
-      `el ${fechaLarga(datos.fecha)} a las ${datos.hora}, a nombre de ${datos.nombre.trim()}.` +
-      (datos.comentario.trim() ? ` Comentario: ${datos.comentario.trim()}.` : "") +
-      " ¿Tienen disponibilidad?";
+    const msg = t.wa.reserva({
+      personas: Number(datos.personas),
+      fecha: fechaLarga(datos.fecha, locale),
+      hora: datos.hora,
+      nombre: datos.nombre.trim(),
+      comentario: datos.comentario.trim(),
+    });
     const url = whatsapp(msg);
     setEnlace(url);
     window.open(url, "_blank", "noopener");
@@ -149,21 +164,25 @@ export function Reservas() {
       <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/3 h-[26rem] w-[40rem] rounded-full bg-rocoto/20 blur-[140px]" />
       <div className="contenedor relative grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
-          <Titular eyebrow="Reservas" id="titulo-reservas" titulo={<>Reserva tu <em>mesa</em></>}>
-            <p>Completa tus datos y te llevamos a WhatsApp con el mensaje listo para enviar.</p>
+          <Titular
+            eyebrow={r.eyebrow}
+            id="titulo-reservas"
+            titulo={
+              <>
+                {r.titulo[0]} <em>{r.titulo[1]}</em>
+              </>
+            }
+          >
+            <p>{r.intro}</p>
           </Titular>
           <ol className="mt-10 space-y-6">
-            {[
-              ["Completa el formulario", "Fecha, hora y cuántas personas vienen."],
-              ["Envía el mensaje por WhatsApp", `Se abre una conversación con el ${negocio.whatsapp.visible}.`],
-              ["Te confirmamos", "La reserva queda lista cuando te respondamos con la disponibilidad."],
-            ].map(([t, d], i) => (
-              <li key={t} className="flex gap-5">
+            {r.pasos(negocio.whatsapp.visible).map(([paso, d], i) => (
+              <li key={paso} className="flex gap-5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-maiz/40 font-titulo text-xl text-maiz">
                   {i + 1}
                 </span>
                 <span>
-                  <span className="block font-semibold">{t}</span>
+                  <span className="block font-semibold">{paso}</span>
                   <span className="text-crema-suave">{d}</span>
                 </span>
               </li>
@@ -179,40 +198,40 @@ export function Reservas() {
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label htmlFor="res-nombre" className={etiqueta}>
-                Nombre
+                {r.nombre}
               </label>
-              <input {...props("nombre")} type="text" autoComplete="name" className="campo" placeholder="¿A nombre de quién?" />
+              <input {...props("nombre")} type="text" autoComplete="name" className="campo" placeholder={r.nombrePh} />
               {error("nombre")}
             </div>
             <div>
               <label htmlFor="res-fecha" className={etiqueta}>
-                Fecha
+                {r.fecha}
               </label>
               <input {...props("fecha")} type="date" min={hoyLocal()} className="campo [color-scheme:dark]" />
               {error("fecha")}
             </div>
             <div>
               <label htmlFor="res-hora" className={etiqueta}>
-                Hora
+                {r.hora}
               </label>
               <input {...props("hora")} type="time" step={900} className="campo [color-scheme:dark]" />
               {error("hora")}
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="res-personas" className={etiqueta}>
-                Personas
+                {r.personas}
               </label>
               <select {...props("personas")} className="campo [color-scheme:dark]">
                 {Array.from({ length: reservas.maxPersonas }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
-                    {n} {n === 1 ? "persona" : "personas"}
+                    {r.persona(n)}
                   </option>
                 ))}
               </select>
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="res-comentario" className={etiqueta}>
-                Comentario <span className="font-normal text-crema-tenue">(opcional)</span>
+                {r.comentario} <span className="font-normal text-crema-tenue">{r.opcional}</span>
               </label>
               <textarea
                 id="res-comentario"
@@ -221,22 +240,22 @@ export function Reservas() {
                 rows={3}
                 maxLength={300}
                 className="campo h-auto py-3"
-                placeholder="Ej.: celebramos un cumpleaños, vamos con un coche de bebé…"
+                placeholder={r.comentarioPh}
               />
             </div>
           </div>
           <button type="submit" className="btn-maiz mt-7 w-full">
             <IconoWhatsApp />
-            Solicitar reserva por WhatsApp
+            {r.enviar}
           </button>
           <p id="nota-reserva" className="mt-4 text-center text-sm text-crema-tenue">
-            Es una solicitud: la reserva se confirma cuando te respondamos por WhatsApp.
+            {r.nota}
           </p>
           {enlace && (
             <p className="mt-4 rounded-xl border border-verde/40 bg-verde/10 p-4 text-center text-sm" role="status">
-              Abrimos WhatsApp con tu solicitud. Si no se abrió,{" "}
+              {r.abierto}{" "}
               <a href={enlace} target="_blank" rel="noopener" className="font-semibold underline underline-offset-4">
-                toca aquí para enviarla
+                {r.tocaAqui}
               </a>
               .
             </p>
@@ -249,12 +268,22 @@ export function Reservas() {
 
 /* ───────────────────────── Opiniones ───────────────────────── */
 export function Opiniones() {
+  const { t } = useIdioma();
+  const o = t.opiniones;
   const { fichaUrl, resenaUrl, resenasAprobadas } = google;
   return (
     <section id="opiniones" aria-labelledby="titulo-opiniones" className="relative bg-noche-950 py-20 sm:py-28">
       <div className="contenedor">
-        <Titular eyebrow="Opiniones" id="titulo-opiniones" titulo={<>Lo que dicen <em>en Google</em></>}>
-          <p>Las opiniones de quienes nos visitan están en nuestra ficha de Google. Si ya viniste, nos ayuda mucho que dejes la tuya.</p>
+        <Titular
+          eyebrow={o.eyebrow}
+          id="titulo-opiniones"
+          titulo={
+            <>
+              {o.titulo[0]} <em>{o.titulo[1]}</em>
+            </>
+          }
+        >
+          <p>{o.texto}</p>
         </Titular>
 
         {resenasAprobadas.length > 0 && (
@@ -264,7 +293,7 @@ export function Opiniones() {
                 <blockquote className="flex-1 font-titulo text-2xl leading-snug">“{r.texto}”</blockquote>
                 <p className="mt-6 text-sm text-crema-tenue">
                   <span className="font-semibold text-crema">{r.autor}</span>
-                  {r.fecha ? ` · ${r.fecha}` : ""} · Reseña publicada en Google
+                  {r.fecha ? ` · ${r.fecha}` : ""} · {o.publicada}
                 </p>
               </li>
             ))}
@@ -272,22 +301,21 @@ export function Opiniones() {
         )}
 
         <Pendiente className="mt-8 max-w-2xl">
-          Falta el enlace exacto de la ficha de Roccoto en Google Maps (Manuel Rodríguez 781). Con él se activan “Ver opiniones en Google” y “Dejar
-          una reseña”. No se muestran reseñas, estrellas ni puntajes hasta contar con reseñas reales aprobadas. Esta sección no aparece en la versión
-          pública mientras falten los enlaces.
+          “Ver opiniones en Google” abre Google Maps buscando Ají Rocoto en Manuel Rodríguez 781. Para “Dejar una reseña” falta el enlace “Pedir
+          reseñas” del Perfil de Empresa de Google. No se muestran reseñas, estrellas ni puntajes hasta contar con reseñas reales aprobadas.
         </Pendiente>
 
         {(fichaUrl || resenaUrl) && (
           <div className="mt-8 flex flex-wrap gap-3">
             {fichaUrl && (
               <a href={fichaUrl} target="_blank" rel="noopener" className="btn-maiz">
-                Ver opiniones en Google
+                {o.ver}
               </a>
             )}
             {resenaUrl && (
               <a href={resenaUrl} target="_blank" rel="noopener" className="btn-cristal">
                 <IconoEstrella />
-                Dejar una reseña
+                {o.dejar}
               </a>
             )}
           </div>
@@ -299,15 +327,21 @@ export function Opiniones() {
 
 /* ───────────────────────── Instagram / galería ───────────────────────── */
 export function Galeria() {
+  const { idioma, t } = useIdioma();
   const fotos = visibles(galeria);
   return (
     <section aria-labelledby="titulo-galeria" className="grano relative overflow-hidden bg-noche-950 py-20 sm:py-28">
       <div className="contenedor relative">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <Titular eyebrow={`Instagram · @${negocio.instagram.usuario}`} id="titulo-galeria" titulo={<>Pasa por <em>nuestra mesa</em></>} />
+          <Titular eyebrow={`Instagram · @${negocio.instagram.usuario}`} id="titulo-galeria" titulo={
+              <>
+                {t.galeria.titulo[0]} <em>{t.galeria.titulo[1]}</em>
+              </>
+            }
+          />
           <a href={negocio.instagram.url} target="_blank" rel="noopener" className="btn-cristal">
             <IconoInstagram />
-            Seguir en Instagram
+            {t.galeria.seguir}
           </a>
         </div>
         {fotos.length > 0 && (
@@ -317,7 +351,7 @@ export function Galeria() {
                 <div aria-hidden="true" className="absolute inset-[20%] rounded-full bg-maiz/10 blur-2xl" />
                 <Foto
                   clave={f.clave}
-                  alt={f.alt}
+                  alt={tx(f.alt, idioma)}
                   sizes="(min-width: 1024px) 25vw, 50vw"
                   className="relative h-full w-full object-contain p-3 drop-shadow-[0_20px_25px_rgba(0,0,0,.5)] transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-105"
                 />
@@ -335,6 +369,8 @@ export function Galeria() {
 
 /* ───────────────────────── Visítanos ───────────────────────── */
 export function Visitanos() {
+  const { idioma, t } = useIdioma();
+  const v = t.visitanos;
   const [mapaCargado, setMapaCargado] = useState(false);
   const fila = "flex gap-4 border-b border-white/[0.07] py-4 text-lg";
   return (
@@ -342,14 +378,22 @@ export function Visitanos() {
       <div aria-hidden="true" className="pointer-events-none absolute -left-20 bottom-0 h-[26rem] w-[26rem] rounded-full bg-rocoto/25 blur-[140px]" />
       <div className="contenedor relative grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
-          <Titular eyebrow="Visítanos" id="titulo-visitanos" titulo={<>Te esperamos <em>en Copiapó</em></>} />
+          <Titular
+            eyebrow={v.eyebrow}
+            id="titulo-visitanos"
+            titulo={
+              <>
+                {v.titulo[0]} <em>{v.titulo[1]}</em>
+              </>
+            }
+          />
           <address className="mt-8 not-italic">
             <p className={fila}>
               <IconoMapa className="mt-1 h-5 w-5 shrink-0 text-maiz" />
               <span>
                 {negocio.direccion.calle}
                 <span className="block text-base text-crema-tenue">
-                  {negocio.direccion.ciudad}, {negocio.direccion.region}
+                  {negocio.direccion.ciudad}, {v.region}
                 </span>
               </span>
             </p>
@@ -358,17 +402,17 @@ export function Visitanos() {
               {horario ? (
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
                   {horario.map((h) => (
-                    <div key={h.dias} className="contents">
-                      <dt className="text-crema-suave">{h.dias}</dt>
-                      <dd className="font-semibold">{h.horas}</dd>
+                    <div key={tx(h.dias, "es")} className="contents">
+                      <dt className="text-crema-suave">{tx(h.dias, idioma)}</dt>
+                      <dd className="font-semibold">{tx(h.horas, idioma)}</dd>
                     </div>
                   ))}
                 </dl>
               ) : (
                 <p>
-                  Consulta nuestro horario por{" "}
+                  {v.consultaHorario}{" "}
                   <a
-                    href={whatsapp("Hola, Roccoto. ¿Cuál es su horario de atención?")}
+                    href={whatsapp(t.wa.horario)}
                     target="_blank"
                     rel="noopener"
                     className="font-semibold text-maiz underline underline-offset-4"
@@ -380,7 +424,7 @@ export function Visitanos() {
             </div>
             <p className={fila}>
               <IconoWhatsApp className="mt-1 h-5 w-5 shrink-0 text-maiz" />
-              <a href={whatsapp()} target="_blank" rel="noopener" className="hover:text-maiz">
+              <a href={whatsapp(t.wa.consulta)} target="_blank" rel="noopener" className="hover:text-maiz">
                 {negocio.whatsapp.visible}
               </a>
             </p>
@@ -401,10 +445,10 @@ export function Visitanos() {
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={mapa.comoLlegarUrl} target="_blank" rel="noopener" className="btn-maiz">
               <IconoMapa />
-              Cómo llegar
+              {v.comoLlegar}
             </a>
             <a href="#reservas" className="btn-cristal">
-              Reservar
+              {v.reservar}
             </a>
           </div>
         </div>
@@ -412,7 +456,7 @@ export function Visitanos() {
         <div className="vidrio relative aspect-[4/3] overflow-hidden rounded-[2rem] lg:aspect-auto lg:min-h-[30rem]">
           {mapaCargado ? (
             <iframe
-              title={`Mapa: ${direccionCompleta}`}
+              title={v.mapa(direccionCompleta)}
               src={mapa.embedUrl}
               className="absolute inset-0 h-full w-full border-0"
               loading="lazy"
@@ -429,9 +473,9 @@ export function Visitanos() {
               </span>
               <p className="relative font-titulo text-3xl">{direccionCompleta}</p>
               <button type="button" onClick={() => setMapaCargado(true)} className="btn-cristal relative">
-                Ver mapa aquí
+                {v.verMapa}
               </button>
-              <p className="relative max-w-xs text-xs text-crema-tenue">El mapa se carga desde Google Maps al presionar el botón.</p>
+              <p className="relative max-w-xs text-xs text-crema-tenue">{v.notaMapa}</p>
             </div>
           )}
         </div>
@@ -446,6 +490,8 @@ export function Visitanos() {
 
 /* ───────────────────────── Pie ───────────────────────── */
 export function Pie() {
+  const { t } = useIdioma();
+  const enlacesNav = useEnlacesNav();
   return (
     <footer className="border-t border-white/[0.06] bg-noche-950 pb-32 text-crema-suave lg:pb-0">
       <div className="contenedor grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
@@ -454,11 +500,11 @@ export function Pie() {
             <Logo tam={56} />
             <span className="font-titulo text-4xl text-crema">Roccoto</span>
           </div>
-          <p className="mt-4 max-w-xs">Restaurante de cocina peruana en Copiapó. Antes conocido como {negocio.nombreAnterior}.</p>
+          <p className="mt-4 max-w-xs">{t.pie.descripcion(negocio.nombreAnterior)}</p>
           <div className="greca mt-6 max-w-[11rem] opacity-60" aria-hidden="true" />
         </div>
-        <nav aria-label="Pie de página">
-          <p className="eyebrow text-maiz">Secciones</p>
+        <nav aria-label={t.pie.aria}>
+          <p className="eyebrow text-maiz">{t.pie.secciones}</p>
           <ul className="mt-4 space-y-1">
             {enlacesNav.map((e) => (
               <li key={e.href}>
@@ -470,11 +516,11 @@ export function Pie() {
           </ul>
         </nav>
         <div>
-          <p className="eyebrow text-maiz">Contacto</p>
+          <p className="eyebrow text-maiz">{t.pie.contacto}</p>
           <ul className="mt-4 space-y-1">
             <li className="py-1.5">{direccionCompleta}</li>
             <li>
-              <a href={whatsapp()} target="_blank" rel="noopener" className="inline-block py-1.5 hover:text-crema">
+              <a href={whatsapp(t.wa.consulta)} target="_blank" rel="noopener" className="inline-block py-1.5 hover:text-crema">
                 WhatsApp {negocio.whatsapp.visible}
               </a>
             </li>
@@ -493,7 +539,7 @@ export function Pie() {
       </div>
       <div className="border-t border-white/[0.06]">
         <p className="contenedor py-6 text-sm text-crema-tenue">
-          © {new Date().getFullYear()} {negocio.razonSocial}. Todos los derechos reservados.
+          © {new Date().getFullYear()} {negocio.razonSocial}. {t.pie.derechos}
         </p>
       </div>
     </footer>
@@ -502,23 +548,24 @@ export function Pie() {
 
 /* ───────────────────────── Barra inferior móvil ───────────────────────── */
 export function BarraMovil() {
+  const { t } = useIdioma();
   const clase = "flex min-h-[54px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.72rem] font-semibold";
   return (
-    <nav aria-label="Accesos rápidos" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
+    <nav aria-label={t.barra.aria} className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
       <div className="flex gap-1 rounded-[1.4rem] border border-white/10 bg-noche-900/80 p-1.5 text-crema shadow-[0_20px_50px_-10px_rgba(0,0,0,.8)] backdrop-blur-xl">
         <a href="#carta" className={clase}>
           <IconoCarta />
-          Carta
+          {t.barra.carta}
         </a>
         <a href="#reservas" className={clase}>
           <IconoReloj />
-          Reservar
+          {t.barra.reservar}
         </a>
         <a href={mapa.comoLlegarUrl} target="_blank" rel="noopener" className={clase}>
           <IconoMapa />
-          Cómo llegar
+          {t.barra.comoLlegar}
         </a>
-        <a href={whatsapp()} target="_blank" rel="noopener" className={`${clase} bg-maiz text-noche-950`}>
+        <a href={whatsapp(t.wa.consulta)} target="_blank" rel="noopener" className={`${clase} bg-maiz text-noche-950`}>
           <IconoWhatsApp />
           WhatsApp
         </a>
