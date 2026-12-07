@@ -57,11 +57,30 @@ export const google = {
   fichaUrl: "https://share.google/3IjghiITWVJzrRLeh" as string | null,
   resenaUrl: null as string | null,
   /**
-   * Reseñas reales copiadas de Google, SOLO con autorización del restaurante.
-   * Se muestran como citas publicadas en Google (no como un feed en vivo).
-   * Formato: { texto: "...", autor: "Nombre como aparece en Google", fecha: "marzo 2026" }
+   * Reseñas reales copiadas TEXTUALMENTE de Google, entregadas por el restaurante.
+   * Se muestran como citas publicadas en Google (no como un feed en vivo). No corregir ni resumir el texto original (es).
+   * - texto.es: original tal cual; texto.en / texto.pt: traducción (la web indica que es traducida).
+   * - estrellas: solo si la reseña real las tiene.
+   * - fotos: fotos que subió la persona a Google. confirmada: true solo con permiso de su autor
+   *   (mientras sea false, aparecen únicamente en la vista previa).
    */
-  resenasAprobadas: [] as { texto: string; autor: string; fecha?: string }[],
+  resenasAprobadas: [
+    {
+      texto: {
+        es: "Exelente y variadas Comidas Peruanas Lugar ameno para disfrutar un momento en familia con Amigos y Celebrar ocaciones Espaciales!!",
+        en: "Excellent and varied Peruvian food. A pleasant place to enjoy a moment with family and friends and to celebrate special occasions!!",
+        pt: "Excelentes e variadas comidas peruanas. Lugar agradável para aproveitar um momento em família, com amigos, e celebrar ocasiões especiais!!",
+      },
+      autor: "jessica rojas",
+      fecha: { es: "2026", en: "2026", pt: "2026" },
+      estrellas: 5,
+      fotos: [
+        { clave: "resenas/jessica-rojas-1", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: false },
+        { clave: "resenas/jessica-rojas-2", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: false },
+        { clave: "resenas/jessica-rojas-3", alt: { es: "Chicharrón con papas fritas fotografiado por la autora de la reseña", en: "Chicharrón with French fries photographed by the reviewer", pt: "Chicharrón com batatas fritas fotografado pela autora da avaliação" }, confirmada: false },
+      ],
+    },
+  ] as { texto: Texto; autor: string; fecha?: Texto; estrellas?: number; fotos?: Foto[] }[],
 };
 
 /** Ubicación en mapa. Se busca por dirección; reemplaza por el enlace de la ficha cuando esté verificada. */

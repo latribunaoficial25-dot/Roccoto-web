@@ -268,7 +268,7 @@ export function Reservas() {
 
 /* ───────────────────────── Opiniones ───────────────────────── */
 export function Opiniones() {
-  const { t } = useIdioma();
+  const { idioma, t } = useIdioma();
   const o = t.opiniones;
   const { fichaUrl, resenaUrl, resenasAprobadas } = google;
   return (
@@ -288,21 +288,46 @@ export function Opiniones() {
 
         {resenasAprobadas.length > 0 && (
           <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {resenasAprobadas.map((r) => (
-              <li key={r.autor + r.texto.slice(0, 10)} className="vidrio flex flex-col rounded-3xl p-7">
-                <blockquote className="flex-1 font-titulo text-2xl leading-snug">“{r.texto}”</blockquote>
-                <p className="mt-6 text-sm text-crema-tenue">
-                  <span className="font-semibold text-crema">{r.autor}</span>
-                  {r.fecha ? ` · ${r.fecha}` : ""} · {o.publicada}
-                </p>
-              </li>
-            ))}
+            {resenasAprobadas.map((r) => {
+              const fotos = visibles(r.fotos ?? []);
+              const traducida = idioma !== "es" && typeof r.texto !== "string" && !!r.texto[idioma];
+              return (
+                <li key={r.autor + tx(r.texto, "es").slice(0, 10)} className="vidrio flex flex-col rounded-3xl p-7">
+                  {r.estrellas && (
+                    <p className="flex gap-1 text-maiz" role="img" aria-label={o.estrellas(r.estrellas)}>
+                      {Array.from({ length: 5 }, (_, i) => (
+                        <IconoEstrella key={i} className={`h-4 w-4 ${i < r.estrellas! ? "fill-current" : "opacity-30"}`} />
+                      ))}
+                    </p>
+                  )}
+                  <blockquote className="mt-4 flex-1 font-titulo text-2xl leading-snug" lang={traducida ? undefined : "es"}>
+                    “{tx(r.texto, idioma)}”
+                  </blockquote>
+                  {traducida && <p className="mt-2 text-xs italic text-crema-tenue">{o.traducida}</p>}
+                  {fotos.length > 0 && (
+                    <ul className="mt-5 flex gap-2">
+                      {fotos.map((f) => (
+                        <li key={f.clave} className="relative h-16 w-16 overflow-hidden rounded-xl ring-1 ring-white/10">
+                          <Foto clave={f.clave} alt={tx(f.alt, idioma)} sizes="64px" className="h-full w-full object-cover" />
+                          {!f.confirmada && BORRADOR && <span className="absolute inset-x-0 bottom-0 bg-[#FCEBC0] text-center text-[9px] font-bold text-noche-950">PENDIENTE</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="mt-6 text-sm text-crema-tenue">
+                    <span className="font-semibold text-crema">{r.autor}</span>
+                    {r.fecha ? ` · ${tx(r.fecha, idioma)}` : ""} · {o.publicada}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         )}
 
         <Pendiente className="mt-8 max-w-2xl">
-          Faltan las reseñas destacadas: copiar textualmente desde Google (texto, nombre como aparece y fecha) las que el restaurante quiera
-          mostrar. Para “Dejar una reseña” falta el enlace “Pedir reseñas” del Perfil de Empresa de Google. No se inventan reseñas ni puntajes.
+          Reseña copiada textualmente (se respetan las faltas de ortografía del original). Las fotos de la reseña son de su autora: solo se publican
+          con su permiso y en mejor resolución. Se pueden sumar más reseñas en src/content/sitio.ts. Para “Dejar una reseña” falta el enlace “Pedir
+          reseñas” del Perfil de Empresa de Google.
         </Pendiente>
 
         {(fichaUrl || resenaUrl) && (

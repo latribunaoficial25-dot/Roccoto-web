@@ -178,5 +178,35 @@
     "w": 1254
    }
   ]
+ },
+ "resenas/jessica-rojas-1": {
+  "ancho": 125,
+  "alto": 125,
+  "fuentes": [
+   {
+    "src": "img/resenas/jessica-rojas-1-125.webp",
+    "w": 125
+   }
+  ]
+ },
+ "resenas/jessica-rojas-2": {
+  "ancho": 125,
+  "alto": 125,
+  "fuentes": [
+   {
+    "src": "img/resenas/jessica-rojas-2-125.webp",
+    "w": 125
+   }
+  ]
+ },
+ "resenas/jessica-rojas-3": {
+  "ancho": 125,
+  "alto": 125,
+  "fuentes": [
+   {
+    "src": "img/resenas/jessica-rojas-3-125.webp",
+    "w": 125
+   }
+  ]
  }
 }
