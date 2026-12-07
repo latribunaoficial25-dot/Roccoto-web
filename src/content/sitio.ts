@@ -75,9 +75,9 @@ export const google = {
       fecha: { es: "2026", en: "2026", pt: "2026" },
       estrellas: 5,
       fotos: [
-        { clave: "resenas/jessica-rojas-1", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: false },
-        { clave: "resenas/jessica-rojas-2", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: false },
-        { clave: "resenas/jessica-rojas-3", alt: { es: "Chicharrón con papas fritas fotografiado por la autora de la reseña", en: "Chicharrón with French fries photographed by the reviewer", pt: "Chicharrón com batatas fritas fotografado pela autora da avaliação" }, confirmada: false },
+        { clave: "resenas/jessica-rojas-1", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: true },
+        { clave: "resenas/jessica-rojas-2", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: true },
+        { clave: "resenas/jessica-rojas-3", alt: { es: "Chicharrón con papas fritas fotografiado por la autora de la reseña", en: "Chicharrón with French fries photographed by the reviewer", pt: "Chicharrón com batatas fritas fotografado pela autora da avaliação" }, confirmada: true },
       ],
     },
     {
@@ -91,7 +91,7 @@ export const google = {
       estrellas: 5,
       puntajes: { comida: 5, servicio: 5, ambiente: 5 },
       fotos: [
-        { clave: "resenas/miguel-palomo-1", alt: { es: "Ceviche fotografiado por el autor de la reseña", en: "Ceviche photographed by the reviewer", pt: "Ceviche fotografado pelo autor da avaliação" }, confirmada: false },
+        { clave: "resenas/miguel-palomo-1", alt: { es: "Ceviche fotografiado por el autor de la reseña", en: "Ceviche photographed by the reviewer", pt: "Ceviche fotografado pelo autor da avaliação" }, confirmada: true },
       ],
     },
     {
@@ -104,7 +104,7 @@ export const google = {
       fecha: "2026",
       estrellas: 5,
       fotos: [
-        { clave: "resenas/daniela-nilo-1", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: false },
+        { clave: "resenas/daniela-nilo-1", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: true },
       ],
     },
   ] as {
