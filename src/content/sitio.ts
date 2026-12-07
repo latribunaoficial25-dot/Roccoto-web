@@ -60,7 +60,7 @@ export const google = {
    * Reseñas reales copiadas TEXTUALMENTE de Google, entregadas por el restaurante.
    * Se muestran como citas publicadas en Google (no como un feed en vivo). No corregir ni resumir el texto original (es).
    * - texto.es: original tal cual; texto.en / texto.pt: traducción (la web indica que es traducida).
-   * - estrellas: solo si la reseña real las tiene.
+   * - estrellas / puntajes: solo si la reseña real los tiene.
    * - fotos: fotos que subió la persona a Google. confirmada: true solo con permiso de su autor
    *   (mientras sea false, aparecen únicamente en la vista previa).
    */
@@ -80,7 +80,30 @@ export const google = {
         { clave: "resenas/jessica-rojas-3", alt: { es: "Chicharrón con papas fritas fotografiado por la autora de la reseña", en: "Chicharrón with French fries photographed by the reviewer", pt: "Chicharrón com batatas fritas fotografado pela autora da avaliação" }, confirmada: false },
       ],
     },
-  ] as { texto: Texto; autor: string; fecha?: Texto; estrellas?: number; fotos?: Foto[] }[],
+    {
+      texto: {
+        es: "Muy buen restaurante, la gente muy amable y rápida la atención, yo comí en ceviche de reineta que estaba muy bueno y fresco, a un muy buen precio calidad, recomendable 100%",
+        en: "Very good restaurant, the people are very friendly and the service is quick. I had the reineta ceviche, which was very good and fresh, with very good value for money. 100% recommended.",
+        pt: "Restaurante muito bom, o pessoal é muito simpático e o atendimento é rápido. Comi o ceviche de reineta, que estava muito bom e fresco, com ótimo custo-benefício. Recomendo 100%.",
+      },
+      autor: "miguel palomo",
+      fecha: "2026",
+      estrellas: 5,
+      puntajes: { comida: 5, servicio: 5, ambiente: 5 },
+      fotos: [
+        { clave: "resenas/miguel-palomo-1", alt: { es: "Ceviche fotografiado por el autor de la reseña", en: "Ceviche photographed by the reviewer", pt: "Ceviche fotografado pelo autor da avaliação" }, confirmada: false },
+      ],
+    },
+  ] as {
+    texto: Texto;
+    autor: string;
+    fecha?: Texto;
+    /** Calificación general en estrellas, solo si la reseña la muestra. */
+    estrellas?: number;
+    /** Calificaciones por aspecto (de 1 a 5), tal como aparecen en Google. */
+    puntajes?: { comida?: number; servicio?: number; ambiente?: number };
+    fotos?: Foto[];
+  }[],
 };
 
 /** Ubicación en mapa. Se busca por dirección; reemplaza por el enlace de la ficha cuando esté verificada. */

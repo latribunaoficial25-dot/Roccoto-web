@@ -208,5 +208,15 @@
     "w": 125
    }
   ]
+ },
+ "resenas/miguel-palomo-1": {
+  "ancho": 125,
+  "alto": 125,
+  "fuentes": [
+   {
+    "src": "img/resenas/miguel-palomo-1-125.webp",
+    "w": 125
+   }
+  ]
  }
 }

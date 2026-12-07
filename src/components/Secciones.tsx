@@ -300,10 +300,19 @@ export function Opiniones() {
                       ))}
                     </p>
                   )}
-                  <blockquote className="mt-4 flex-1 font-titulo text-2xl leading-snug" lang={traducida ? undefined : "es"}>
+                  <blockquote className={`flex-1 font-titulo text-2xl leading-snug ${r.estrellas ? "mt-4" : ""}`} lang={traducida ? undefined : "es"}>
                     “{tx(r.texto, idioma)}”
                   </blockquote>
                   {traducida && <p className="mt-2 text-xs italic text-crema-tenue">{o.traducida}</p>}
+                  {r.puntajes && (
+                    <ul className="mt-4 flex flex-wrap gap-2 text-xs">
+                      {(Object.entries(r.puntajes) as [keyof typeof o.aspectos, number][]).map(([k, n]) => (
+                        <li key={k} className="rounded-full border border-white/10 px-3 py-1 text-crema-suave">
+                          {o.aspectos[k]} <span className="font-semibold text-maiz">{n}/5</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {fotos.length > 0 && (
                     <ul className="mt-5 flex gap-2">
                       {fotos.map((f) => (
@@ -325,7 +334,7 @@ export function Opiniones() {
         )}
 
         <Pendiente className="mt-8 max-w-2xl">
-          Reseña copiada textualmente (se respetan las faltas de ortografía del original). Las fotos de la reseña son de su autora: solo se publican
+          Reseña copiada textualmente (se respetan las faltas de ortografía del original). Las fotos de las reseñas son de sus autores: solo se publican
           con su permiso y en mejor resolución. Se pueden sumar más reseñas en src/content/sitio.ts. Para “Dejar una reseña” falta el enlace “Pedir
           reseñas” del Perfil de Empresa de Google.
         </Pendiente>
