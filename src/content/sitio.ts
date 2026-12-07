@@ -94,6 +94,19 @@ export const google = {
         { clave: "resenas/miguel-palomo-1", alt: { es: "Ceviche fotografiado por el autor de la reseña", en: "Ceviche photographed by the reviewer", pt: "Ceviche fotografado pelo autor da avaliação" }, confirmada: false },
       ],
     },
+    {
+      texto: {
+        es: "Buena atencion de los garzones, hay mesas en interior como en el exterior, los platos son bastante contundentes",
+        en: "Good service from the waiters, there are tables both indoors and outdoors, and the dishes are quite hearty.",
+        pt: "Bom atendimento dos garçons, há mesas tanto no interior quanto no exterior, e os pratos são bem fartos.",
+      },
+      autor: "Daniela Nilo",
+      fecha: "2026",
+      estrellas: 5,
+      fotos: [
+        { clave: "resenas/daniela-nilo-1", alt: { es: "Plato fotografiado por la autora de la reseña", en: "Dish photographed by the reviewer", pt: "Prato fotografado pela autora da avaliação" }, confirmada: false },
+      ],
+    },
   ] as {
     texto: Texto;
     autor: string;

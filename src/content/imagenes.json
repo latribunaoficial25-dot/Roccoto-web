@@ -179,6 +179,16 @@
    }
   ]
  },
+ "resenas/daniela-nilo-1": {
+  "ancho": 125,
+  "alto": 125,
+  "fuentes": [
+   {
+    "src": "img/resenas/daniela-nilo-1-125.webp",
+    "w": 125
+   }
+  ]
+ },
  "resenas/jessica-rojas-1": {
   "ancho": 125,
   "alto": 125,
